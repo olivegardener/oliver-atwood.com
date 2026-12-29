@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SectionOpener from '../components/SectionOpener.astro';
-import { site, href, projectsBySection } from '../lib/data';
+import { site, projectsBySection } from '../lib/data';
+import profile from '../assets/projects/_site/profile.jpg';
 
 const sections = await projectsBySection();
 ---
@@ -14,29 +16,15 @@ const sections = await projectsBySection();
   <section class="intro wrap" aria-label="Introduction">
     <div class="intro__bio prose">
       <p class="deck">{site.bio[0]}</p>
-      <p><a href={href('/about/')}>About and curriculum vitae</a></p>
     </div>
-    <ul class="contents" aria-label="Documents and profiles">
-      {
-        site.documents.map((d: any) => (
-          <li>
-            <a href={href(d.file)}>
-              <span>{d.label}</span>
-              <span class="thin">PDF</span>
-            </a>
-          </li>
-        ))
-      }
-      <li>
-        <a href={site.links.linkedin} rel="me noopener"><span>LinkedIn</span><span class="thin">in/oliveratwood</span></a>
-      </li>
-      <li>
-        <a href={site.links.github} rel="me noopener"><span>GitHub</span><span class="thin">olivegardener</span></a>
-      </li>
-      <li>
-        <a href={site.links.github_one} rel="noopener"><span>GitHub</span><span class="thin">ONE-Analysis</span></a>
-      </li>
-    </ul>
+    <Image
+      class="intro__pic"
+      src={profile}
+      alt="Aerial view of a glacier, its blue ice cut by rows of crevasses"
+      widths={[230, 460]}
+      sizes="(max-width: 860px) 104px, 230px"
+      loading="eager"
+    />
   </section>
 
   {sections.map((s: any) => <SectionOpener {...s} />)}
@@ -59,38 +47,25 @@ const sections = await projectsBySection();
     line-height: 1.45;
     text-wrap: pretty;
   }
-  .intro__bio p + p {
-    margin-top: 1.25rem;
-    font-size: var(--step--1);
-    font-weight: 300;
-  }
-  .contents li {
-    border-bottom: 1px solid var(--hair);
-  }
-  .contents li:first-child {
-    border-top: 1px solid var(--hair);
-  }
-  .contents a {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.7rem 0.1rem;
-    font-weight: 300;
-    text-decoration: none;
-  }
-  .contents a .thin {
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-  }
-  .contents a:hover span:first-child {
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-    text-decoration-thickness: 1px;
+  .intro :global(.intro__pic) {
+    justify-self: end;
+    align-self: center;
+    width: min(14.375rem, 100%);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
   }
   @media (max-width: 860px) {
     .intro {
       grid-template-columns: 1fr;
+      row-gap: 1.75rem;
+    }
+    /* One column: the picture sits above the introduction. */
+    .intro :global(.intro__pic) {
+      order: -1;
+      justify-self: start;
+      width: 6.5rem;
     }
   }
 </style>

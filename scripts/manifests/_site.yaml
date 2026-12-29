@@ -4,3 +4,7 @@
   file: OA_Headshot2.jpg
   crop: [0.305, 0.03, 0.772, 0.86]   # square on the face, as on the 2024 CV
   max: 1200
+- slug: _site
+  name: profile
+  file: github-avatar/avatar.jpg   # GitHub profile picture, shown as a circle on the home page
+  max: 460

@@ -1030,3 +1030,5 @@ accessory-dwelling-unit.yaml,accessory-dwelling-unit,src/assets/projects/accesso
 accessory-dwelling-unit.yaml,accessory-dwelling-unit,src/assets/projects/accessory-dwelling-unit/section-detail.jpg,WorkSample/ADU/Construction-8.tif,,"crop [0.03125, 0.03556, 0.4075, 0.76056]",2709x2610,2400x2312,389207
 accessory-dwelling-unit.yaml,accessory-dwelling-unit,src/assets/projects/accessory-dwelling-unit/building-section.jpg,WorkSample/ADU/Construction-8.tif,,"crop [0.04028, 0.76056, 0.42889, 0.96417]",2798x733,2400x629,123307
 accessory-dwelling-unit.yaml,accessory-dwelling-unit,src/assets/projects/accessory-dwelling-unit/strip.jpg,OA_Portfolio_24_Spreads.pdf,17,"clip [1276, 84, 1420, 483]",867x2401,867x2400,155868
+_site.yaml,_site,src/assets/projects/_site/headshot.jpg,OA_Headshot2.jpg,,"crop [0.305, 0.03, 0.772, 0.86]",1839x1840,1199x1200,155428
+_site.yaml,_site,src/assets/projects/_site/profile.jpg,github-avatar/avatar.jpg,,,460x460,460x460,104768

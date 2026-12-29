@@ -21,8 +21,8 @@ const sections = await projectsBySection();
       class="intro__pic"
       src={profile}
       alt="Aerial view of a glacier, its blue ice cut by rows of crevasses"
-      widths={[230, 460]}
-      sizes="(max-width: 860px) 104px, 230px"
+      widths={[160, 320, 460]}
+      sizes="(max-width: 860px) 160px, 320px"
       loading="eager"
     />
   </section>
@@ -35,7 +35,7 @@ const sections = await projectsBySection();
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: clamp(2rem, 7vw, 6rem);
-    align-items: start;
+    align-items: center;
     padding-block: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 3vw, 2.5rem);
   }
   .intro__bio {
@@ -50,7 +50,7 @@ const sections = await projectsBySection();
   .intro :global(.intro__pic) {
     justify-self: end;
     align-self: center;
-    width: min(14.375rem, 100%);
+    width: min(20rem, 100%);
     height: auto;
     aspect-ratio: 1;
     border-radius: 50%;
@@ -65,7 +65,7 @@ const sections = await projectsBySection();
     .intro :global(.intro__pic) {
       order: -1;
       justify-self: start;
-      width: 6.5rem;
+      width: 10rem;
     }
   }
 </style>

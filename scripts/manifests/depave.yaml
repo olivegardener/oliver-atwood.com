@@ -1,0 +1,31 @@
+# Figures for /work/depave/: screenshots of the dashboards, taken 2026-12-20.
+# The New York and Amsterdam captures are cropped to the map pane (no side panel).
+- slug: depave
+  name: nyc-citywide
+  file: one/depave/nyc-full.png
+  crop: [0.44, 0.046, 1.0, 1.0]
+- slug: depave
+  name: nyc-detail
+  file: one/depave/nyc-zoom.png
+  crop: [0.44, 0.046, 1.0, 1.0]
+- slug: depave
+  name: amsterdam
+  file: one/depave/amsterdam-full.png
+  crop: [0.44, 0.046, 1.0, 1.0]
+- slug: depave
+  name: almere-full
+  file: one/depave/almere-full.png
+  crop: [0, 0.046, 1.0, 1.0]
+- slug: depave
+  name: almere-detail
+  file: one/depave/almere-detail.png
+- slug: depave
+  name: almere-methodology
+  file: one/depave/almere-methodology.png
+  crop: [0.1, 0.47, 0.9, 0.887]
+# Tall strip: a band through the New York street-level view, no interface.
+- slug: depave
+  name: strip
+  file: one/depave/nyc-zoom.png
+  crop: [0.60, 0.07, 0.803, 0.97]
+  max: 1800

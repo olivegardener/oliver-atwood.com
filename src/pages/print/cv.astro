@@ -1,0 +1,483 @@
+---
+// Two-page curriculum vitae, letter size. Geometry follows OliverAtwood_CV.pdf
+// (Sep 2024, InDesign): 36 pt margins, a 261.8 pt left column and a 259.2 pt
+// right column 19 pt apart, League Spartan 11 pt entries with dotted leaders.
+// All text comes from cv.yaml and site.yaml. The public build carries no phone
+// number or references; OA_PRIVATE=1 adds them from private/private.yaml.
+import { getImage } from 'astro:assets';
+import Print from '../../layouts/Print.astro';
+import Mark from '../../components/Mark.astro';
+import { site, cv, privateData } from '../../lib/data';
+import headshot from '../../assets/projects/_site/headshot.jpg';
+
+// Which sections go where. One entry per page, one array per column. 'intro'
+// is the portrait, name and biography block. Rebalance the pages by moving
+// section ids between these arrays; a page with one array prints a single left
+// column, as page 2 did in 2024. 'references' only prints in the private build.
+//
+// The 2024 file had Education and Experience under the bio and Built Work at
+// the foot of the right column. With the longer bio, the two ONE roles and the
+// fontsource metrics, page 1 ran about 50 pt over on the left and 70 pt over on
+// the right, so Education and Built Work moved to a second column on page 2.
+// That column also has room for the private references and for new ONE roles.
+//
+// December 2026: a Selected Projects section and two more teaching entries
+// were added. Page 1 now reads as the current profile (experience, education,
+// work at ONE); page 2 holds research, academic work and the record.
+const LAYOUT: string[][][] = [
+  [
+    ['intro', 'experience', 'volunteering'],
+    ['education', 'practice', 'built'],
+  ],
+  [
+    ['research', 'academic', 'awards'],
+    ['publications', 'teaching', 'references'],
+  ],
+];
+
+const priv = privateData();
+const portrait = await getImage({ src: headshot, width: 700, format: 'jpeg', quality: 85 });
+
+interface Entry {
+  name: string;
+  years?: string;
+  lines: string[];
+  /** Per detail line: 'prose' is justified running text, 'credit' is the
+      tightly tracked "Research Leads" line. */
+  kinds?: ('prose' | 'credit' | '')[];
+  /** Where the name links to in the PDF. The link has no styling of its own. */
+  url?: string;
+}
+interface Section {
+  title: string;
+  /** Vertical rhythm preset, see the <style> block. */
+  rhythm: 'open' | 'tight' | 'text' | 'list' | 'loose';
+  entries: Entry[];
+  /** One line under the heading, for a detail every entry shares. */
+  note?: string;
+}
+
+const leads = (s: string) => `Research Lead${s.includes(',') ? 's' : ''}: ${s}`;
+// Years in parentheses keep their spaces unbroken so "(since 2026)" never splits.
+const role = (r: any, many: boolean) =>
+  [r.title, r.subtitle].filter(Boolean).join(', ') +
+  (many && r.years ? ` (${String(r.years).replace(/ /g, '\u00a0')})` : '');
+// Ordinal suffixes print as superscripts, as in "21st Century" in the original.
+// The text is escaped first because the result is inserted as HTML.
+const ordinals = (t: string) =>
+  String(t)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/(\d)(st|nd|rd|th)\b/g, '$1<sup>$2</sup>');
+
+const SECTIONS: Record<string, Section | null> = {
+  education: {
+    title: 'Education',
+    rhythm: 'open',
+    entries: cv.education.map((e: any) => ({ name: e.institution, years: e.years, lines: e.lines })),
+  },
+  experience: {
+    title: 'Professional Experience',
+    rhythm: 'tight',
+    entries: cv.experience.map((e: any) => ({
+      name: e.org,
+      years: e.years,
+      lines: e.roles.map((r: any) => role(r, e.roles.length > 1)),
+      // Role lines that carry years are long; the tighter tracking keeps each on one line.
+      kinds: e.roles.map(() => (e.roles.length > 1 ? 'credit' : '')),
+    })),
+  },
+  // Selected work at One Architecture & Urbanism. Entries follow the project
+  // pages on the site; the section is skipped while cv.yaml has none.
+  practice: cv.practice?.length
+    ? {
+        title: 'Selected Projects in Practice',
+        rhythm: 'text',
+        entries: cv.practice.map((e: any) => ({
+          name: e.title,
+          years: e.years,
+          lines: [e.text, ...(e.with ? [`With ${e.with}`] : [])],
+          kinds: ['prose', 'credit'],
+        })),
+      }
+    : null,
+  research: {
+    title: 'Research',
+    rhythm: 'text',
+    entries: cv.research.map((e: any) => ({
+      name: e.title,
+      years: e.years,
+      lines: [e.text, ...(e.leads ? [leads(e.leads)] : [])],
+      kinds: ['prose', 'credit'],
+    })),
+  },
+  academic: {
+    title: 'Academic Work',
+    rhythm: 'text',
+    entries: cv.academic.map((e: any) => ({
+      name: e.title,
+      years: e.years,
+      lines: [[e.subtitle, e.text].filter(Boolean).join(' - ')],
+      kinds: ['prose'],
+    })),
+  },
+  built: {
+    title: 'Built Work',
+    rhythm: 'list',
+    entries: cv.built.map((e: any) => ({ name: e.title, years: e.years, lines: e.lines })),
+  },
+  publications: {
+    title: 'Publications',
+    rhythm: 'loose',
+    entries: cv.publications.map((e: any) => ({
+      name: e.title,
+      years: e.years,
+      lines: [e.authors, e.publisher].filter(Boolean),
+      url: e.url,
+    })),
+  },
+  // Every teaching entry names the same school on its first line. When that
+  // holds, the school prints once under the heading; if the data ever differs,
+  // each entry keeps its own line.
+  teaching: (() => {
+    const first = cv.teaching.map((e: any) => (e.lines ?? [])[0]);
+    const shared = first.length > 1 && Boolean(first[0]) && first.every((l: string) => l === first[0]);
+    return {
+      title: 'Teaching',
+      rhythm: 'loose' as const,
+      note: shared ? first[0] : undefined,
+      entries: cv.teaching.map((e: any) => ({ name: e.title, years: e.years, lines: shared ? e.lines.slice(1) : (e.lines ?? []) })),
+    };
+  })(),
+  awards: {
+    title: 'Awards',
+    rhythm: 'list',
+    entries: cv.awards.map((e: any) => ({ name: e.title, years: e.years, lines: e.lines })),
+  },
+  volunteering: {
+    title: 'Volunteering',
+    rhythm: 'open',
+    entries: cv.volunteering.map((e: any) => ({
+      name: e.title,
+      years: e.years,
+      lines: [e.text],
+      kinds: ['prose'],
+    })),
+  },
+  references: priv?.references?.length
+    ? {
+        title: 'References',
+        // 'list' keeps the column above the bottom margin now that Teaching is longer.
+        rhythm: 'list',
+        entries: priv.references.map((p: any) => ({ name: p.name, lines: p.lines ?? [] })),
+      }
+    : null,
+};
+
+const contact = [site.email, priv?.phone].filter(Boolean);
+---
+
+<Print title={`${site.name}, Curriculum Vitae`} size="letter">
+  {
+    LAYOUT.map((columns, page) => (
+      <article class:list={['sheet', 'cv', `cv--p${page + 1}`]} data-bottom-margin="36">
+        {page === 0 && (
+          <>
+            {/* Hairline from (-9.9, 82.6) to (82.4, -9.7), 0.5 pt, as drawn in the original. */}
+            <svg class="corner" viewBox="0 0 90 90" aria-hidden="true">
+              <line x1="0" y1="82.6" x2="82.6" y2="0" />
+            </svg>
+            <Mark class="mark" size={34.2} />
+          </>
+        )}
+        <div class:list={['cols', { 'cols--one': columns.length === 1 }]}>
+          {columns.map((ids) => (
+            <div class="col">
+              {ids.map((id) => {
+                if (id === 'intro')
+                  return (
+                    <header class="intro">
+                      <img class="portrait" src={portrait.src} alt="" width="700" height="700" />
+                      <h1>{site.name}</h1>
+                      <ul class="descriptors">
+                        {(site.descriptors ?? []).map((d: string) => (
+                          <li>{d}</li>
+                        ))}
+                      </ul>
+                      <ul class="contact">
+                        {contact.map((c: string) => (
+                          <li>{c}</li>
+                        ))}
+                      </ul>
+                      <div class="bio">
+                        {site.bio.map((p: string) => (
+                          <p>{p}</p>
+                        ))}
+                      </div>
+                    </header>
+                  );
+                const s = SECTIONS[id];
+                if (!s) return null;
+                return (
+                  <section class:list={['sec', `sec--${s.rhythm}`]}>
+                    <h2>{s.title}</h2>
+                    {s.note && <p class="detail sec__note">{s.note}</p>}
+                    {s.entries.map((e) => (
+                      <div class="entry">
+                        <h3>
+                          {e.url ? (
+                            <span class="name">
+                              <a href={e.url} set:html={ordinals(e.name)} />
+                            </span>
+                          ) : (
+                            <span class="name" set:html={ordinals(e.name)} />
+                          )}
+                          {e.years && (
+                            <>
+                              <span class="leader" aria-hidden="true">
+                                {'.'.repeat(120)}
+                              </span>
+                              <span class="years">{e.years}</span>
+                            </>
+                          )}
+                        </h3>
+                        {e.lines.map((l, i) => (
+                          <p class:list={['detail', e.kinds?.[i]]}>{l}</p>
+                        ))}
+                      </div>
+                    ))}
+                  </section>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </article>
+    ))
+  }
+</Print>
+
+<style>
+  /* Columns: left text 36 to 297.8 pt, right text 316.8 to 576 pt. The top
+     padding puts the first heading of a column (Research on page 1, Publications
+     on page 2) at the original's 112 pt baseline. */
+  .cols {
+    display: grid;
+    grid-template-columns: 261.8pt 259.2pt;
+    column-gap: 19pt;
+    padding: 0 36pt;
+    align-items: start;
+  }
+  .col {
+    padding-top: 100.6pt;
+  }
+  .cv--p1 .col:first-child {
+    padding-top: 36pt;
+  }
+
+  .corner {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 90pt;
+    height: 90pt;
+    stroke: var(--ink);
+    stroke-width: 0.5;
+  }
+  /* Mark ink box in the original: x 540.8 to 574.6, y 36.1 to 72.7. */
+  .cv :global(.mark) {
+    position: absolute;
+    left: 540.6pt;
+    top: 35.9pt;
+    width: 34.2pt;
+    height: auto;
+    stroke-width: 0.25;
+  }
+
+  /* Intro block. Portrait 132 pt circle at (36, 36.4). Baselines: name 200.4,
+     descriptors 230.4 and 247.4, email 265.4, first bio line 295.7. */
+  .portrait {
+    width: 132pt;
+    height: 132pt;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .intro h1 {
+    margin-top: 18pt;
+    font-family: var(--font-text);
+    font-size: 13pt;
+    font-weight: 500;
+    line-height: 16pt;
+    letter-spacing: -0.018em;
+  }
+  .descriptors,
+  .contact {
+    font-family: var(--font-text);
+    font-size: 11pt;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 17pt;
+    /* The fontsource Montserrat sets about 3.5 percent wider than the 2024
+       file's Montserrat; this brings line lengths back in line. */
+    letter-spacing: -0.018em;
+  }
+  .descriptors {
+    margin-top: 14.8pt;
+  }
+  .contact {
+    margin-top: 1pt;
+  }
+  .bio {
+    margin-top: 17.1pt;
+    font-family: var(--font-cv);
+    font-size: 11pt;
+    font-weight: 200;
+    line-height: 11pt;
+    text-align: justify;
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+  }
+  .bio p + p {
+    margin-top: 4pt;
+  }
+
+  /* Sections. Headings 14 pt League Spartan semibold, about 25 pt baseline to
+     baseline below the last line of the previous section. */
+  .bio,
+  .sec {
+    /* The fontsource League Spartan sets a little wider than the 2024 file,
+       mostly in the word spaces. These two values bring measured line lengths
+       back within about 1.5 pt (e.g. "University of Pennsylvania School of
+       Design" is 181.8 pt in the original). */
+    word-spacing: -0.4pt;
+    letter-spacing: -0.01em;
+  }
+  .sec {
+    font-family: var(--font-cv);
+    font-size: 11pt;
+  }
+  .sec + .sec,
+  .intro + .sec {
+    margin-top: 10pt;
+  }
+  .cv--p2 .sec + .sec {
+    margin-top: 7pt;
+  }
+  .cv--p2 h2 {
+    margin-bottom: 2pt;
+  }
+  h2 {
+    letter-spacing: -0.02em;
+    font-size: 14pt;
+    font-weight: 600;
+    line-height: 17pt;
+  }
+
+  /* Entry: bullet, medium name, ExtraLight dotted leader, Light years at the
+     right edge. Detail lines indent 18 pt (36 to 54 pt). The bullet column is
+     10.5 pt, which puts names at 46.5 pt as in the original. */
+  .entry {
+    padding-left: 10.5pt;
+  }
+  .entry + .entry {
+    margin-top: var(--gap);
+  }
+  h3 {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    font-size: 11pt;
+    font-weight: 500;
+    /* A wrapped name sets at 12.5 pt; the padding keeps single-line names on
+       the preset's pitch. */
+    line-height: min(var(--h), 12.5pt);
+    padding-block: max(0pt, calc((var(--h) - 12.5pt) / 2));
+  }
+  h3::before {
+    content: '•';
+    position: absolute;
+    left: -10.5pt;
+  }
+  .name {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .leader {
+    flex: 1 1 0;
+    min-width: 6pt;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: rtl;
+    font-weight: 200;
+    letter-spacing: 0.3pt;
+  }
+  h3 :global(sup) {
+    font-size: 0.58em;
+    line-height: 0;
+  }
+  /* The original leaves about 1.5 pt between the last dot and the years. */
+  .years {
+    flex: none;
+    margin-left: 1.5pt;
+    font-weight: 300;
+    white-space: nowrap;
+  }
+  .detail {
+    margin-left: 7.5pt;
+    font-weight: 300;
+    line-height: var(--d);
+  }
+  /* Running text is set ragged right. Justified, these short measures opened
+     wide word gaps that the 2024 file closed by hand. */
+  .detail.prose {
+    text-align: left;
+    text-wrap: pretty;
+  }
+  /* The original tracks the Research Leads lines about 0.28 pt per character
+     tighter than the rest (e.g. "Research Lead: Richard Weller" is 120.2 pt). */
+  .detail.credit {
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  /* Rhythm presets. --h is the name line height, --d the detail line height
+     and --gap the space between entries. Baseline pitches measured in the
+     original, name to first detail / detail to detail / last detail to next
+     name:
+       open   Education, Awards, Volunteering   15 / 15 / 15
+       tight  Professional Experience           11 / 11 / 13
+       text   Research, Academic Work           12 / 11 / 15
+       list   Built Work                        11 / 11 / 15
+       loose  Publications, Teaching (page 2)   13.3 / 12 / 17.7 */
+  .sec--open {
+    --h: 15pt;
+    --d: 15pt;
+    --gap: 0pt;
+  }
+  .sec--tight {
+    --h: 11pt;
+    --d: 11pt;
+    --gap: 2pt;
+  }
+  .sec--text {
+    --h: 13pt;
+    --d: 11pt;
+    --gap: 3pt;
+  }
+  .sec--list {
+    --h: 11pt;
+    --d: 11pt;
+    --gap: 4pt;
+  }
+  .sec__note {
+    font-style: italic;
+    margin-bottom: 3pt;
+    margin-left: 10.5pt;
+  }
+  .sec--loose {
+    --h: 14.6pt;
+    --d: 12pt;
+    --gap: 4.4pt;
+  }
+</style>

@@ -1,0 +1,74 @@
+# Figures for /work/taking-root/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+# From the original file. In the 2024 portfolio: spread 16, clip [461, 25, 814, 570].
+- slug: taking-root
+  name: site-constraints-map
+  file: "WorkSample/601/Basemap_Compiled_Final.png"
+- slug: taking-root
+  name: remediation-mechanisms
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 16
+  clip: [884, 41, 1324, 323]
+# From the original file. In the 2024 portfolio: spread 16, clip [884, 335, 1325, 554].
+- slug: taking-root
+  name: section-2035
+  file: "WorkSample/601/SuccessionalRemediationSection2035.jpg"
+  crop: [0.0, 0.0232, 1.0, 0.7859]
+# From the original file. In the 2024 portfolio: spread 16, clip [1340, 41, 1641, 206].
+- slug: taking-root
+  name: program-diagrams
+  pdf: "WorkSample/601/TakingRoot_OA_DDF.pdf"
+  page: 59
+  clip: [0.9, 65.6, 1221.4, 725.6]
+# From the original file. In the 2024 portfolio: spread 16, clip [1340, 219, 1641, 554].
+- slug: taking-root
+  name: site-plan
+  pdf: "WorkSample/601/TakingRoot_OA_DDF.pdf"
+  page: 15
+  clip: [59.4, 21.0, 685.4, 715.1]
+# From the original file. In the 2024 portfolio: spread 10, clip [1447, 84, 1591, 483].
+- slug: taking-root
+  name: strip
+  pdf: "WorkSample/601/TakingRoot_OA_DDF.pdf"
+  page: 15
+  clip: [420.5, 142.5, 559.5, 533.2]
+  max: 1663
+# Card frames for the strip rotation (aspect 128:355). The first frame is the resting image, "strip" above. The booklet pages are rendered from the vector/painted originals in TakingRoot_OA_DDF.pdf (page size 1224 x 792 pt).
+# Strip: painted perspective of the community center terrace (timber bench, shade canopy, students). Booklet p. 42, clip x 220-505.6 over the full page height.
+- slug: taking-root
+  name: strip-terrace
+  pdf: "WorkSample/601/TakingRoot_OA_DDF.pdf"
+  page: 42
+  clip: [220.0, 0.0, 505.6, 792.0]
+  max: 1800
+  trim: false
+# Strip: constraints map of the Schuylkill River and Grays Ferry (flood and contamination layers in blue and red). Cut from Basemap_Compiled_Final.png, 1650x2550, inside the map frame and clear of the legend.
+- slug: taking-root
+  name: strip-basemap
+  file: "WorkSample/601/Basemap_Compiled_Final.png"
+  crop: [0.33, 0.04, 0.8438, 0.962]
+  max: 1800
+# Strip: white line drawing on navy of a child setting a sapling with its roots drawn below ground. Booklet p. 55, clip below the running title and above the footer.
+- slug: taking-root
+  name: strip-planting
+  pdf: "WorkSample/601/TakingRoot_OA_DDF.pdf"
+  page: 55
+  clip: [493.0, 198.0, 673.0, 697.0]
+  max: 1800
+  trim: false
+# Strip: painted view along the remediated path with young trees and the gasometer behind. Booklet p. 24, clip above the footer.
+- slug: taking-root
+  name: strip-path
+  pdf: "WorkSample/601/TakingRoot_OA_DDF.pdf"
+  page: 24
+  clip: [600.0, 0.0, 868.5, 744.5]
+  max: 1800
+  trim: false
+# Strip: painted section of the amphitheater in 2055 (steel lattice canopy over tiered seating). Booklet p. 49.
+# The clip stops above the page's small white label, which misspells the name, and right of the page title.
+- slug: taking-root
+  name: strip-amphitheater
+  pdf: "WorkSample/601/TakingRoot_OA_DDF.pdf"
+  page: 49
+  clip: [215.0, 185.0, 354.5, 572.0]
+  max: 1800
+  trim: false

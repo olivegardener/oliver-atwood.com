@@ -1,0 +1,227 @@
+---
+// About: portrait, bio, document links, then the CV in the CV's own format
+// (section heads over entries with dotted leaders to the year).
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import headshot from '../assets/projects/_site/headshot.jpg';
+import { site, cv, href, publicProjects } from '../lib/data';
+
+const live = new Set((await publicProjects()).map((p) => p.id));
+const link = (slug?: string) => {
+  if (!slug) return undefined;
+  // A slug that names no page is a typo in cv.yaml, so the build stops.
+  if (!live.has(slug)) throw new Error(`cv.yaml links to a project page that does not exist: ${slug}`);
+  return href(`/work/${slug}/`);
+};
+
+type Entry = { title: string; years?: string; lines?: string[]; to?: string; external?: boolean };
+const sections: { title: string; entries: Entry[] }[] = [
+  {
+    title: 'Education',
+    entries: cv.education.map((e: any) => ({ title: e.institution, years: e.years, lines: e.lines })),
+  },
+  {
+    title: 'Professional Experience',
+    entries: cv.experience.map((e: any) => ({
+      title: e.org,
+      years: e.years,
+      lines: e.roles.map((r: any) => [r.title, r.subtitle].filter(Boolean).join(' and ') + (r.years && e.roles.length > 1 ? ` (${r.years})` : '')),
+    })),
+  },
+  {
+    title: 'Selected Projects in Practice',
+    entries: (cv.practice ?? []).map((e: any) => ({ title: e.title, years: e.years, lines: [e.text, ...(e.with ? [`With ${e.with}`] : [])], to: link(e.project) })),
+  },
+  {
+    title: 'Research',
+    entries: cv.research.map((e: any) => ({ title: e.title, years: e.years, lines: [e.text, ...(e.leads ? [`Research ${e.leads.includes(',') ? 'Leads' : 'Lead'}: ${e.leads}`] : [])], to: link(e.project) })),
+  },
+  {
+    title: 'Academic Work',
+    entries: cv.academic.map((e: any) => ({ title: e.title, years: e.years, lines: [[e.subtitle, e.text].filter(Boolean).join('. ')], to: link(e.project) })),
+  },
+  {
+    title: 'Built Work',
+    entries: cv.built.map((e: any) => ({ title: e.title, years: e.years, lines: e.lines, to: link(e.project) })),
+  },
+  {
+    title: 'Publications',
+    // A publication with a project page links there; otherwise it links out to `url`.
+    entries: cv.publications.map((e: any) => ({ title: e.title, lines: [e.authors, e.publisher], to: link(e.project) ?? e.url, external: !e.project && Boolean(e.url) })),
+  },
+  {
+    title: 'Teaching',
+    entries: cv.teaching.map((e: any) => ({ title: e.title, years: e.years, lines: e.lines })),
+  },
+  {
+    title: 'Awards',
+    entries: cv.awards.map((e: any) => ({ title: e.title, years: e.years, lines: e.lines, to: link(e.project) })),
+  },
+  {
+    title: 'Volunteering',
+    entries: cv.volunteering.map((e: any) => ({ title: e.title, years: e.years, lines: [e.text], to: link(e.project) })),
+  },
+];
+---
+
+<Base title="About" description="Biography and curriculum vitae of Oliver Atwood: education, experience, research, teaching, publications and awards.">
+  <div class="wrap about">
+    <div class="about__side">
+      <Image class="portrait" src={headshot} alt={`Portrait of ${site.name}`} widths={[240, 480]} sizes="240px" loading="eager" />
+      <h1 class="about__name">{site.name}</h1>
+      <p class="about__desc">
+        {site.web_descriptors.map((d: string) => <span>{d}</span>)}
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+      <ul class="about__links meta">
+        {site.documents.map((d: any) => <li><a href={href(d.file)}>{d.label} <span class="thin">PDF</span></a></li>)}
+        <li><a href={site.links.linkedin} rel="me noopener">LinkedIn <span class="thin">in/oliveratwood</span></a></li>
+        <li><a href={site.links.github} rel="me noopener">GitHub <span class="thin">olivegardener</span></a></li>
+        <li><a href={site.links.github_one} rel="noopener">GitHub <span class="thin">ONE-Analysis</span></a></li>
+      </ul>
+    </div>
+
+    <div class="about__main">
+      <div class="bio prose">
+        {site.bio.map((p: string) => <p>{p}</p>)}
+      </div>
+
+      <div class="cv">
+        {
+          sections.map((s) => (
+            <section class="cv__section">
+              <h2>{s.title}</h2>
+              <ul>
+                {s.entries.map((e) => (
+                  <li>
+                    <p class="cv__row">
+                      <span class="cv__title">{e.to ? <a href={e.to} rel={e.external ? 'noopener' : undefined}>{e.title}</a> : e.title}</span>
+                      {e.years && <span class="cv__dots" aria-hidden="true" />}
+                      {e.years && <span class="cv__years">{e.years}</span>}
+                    </p>
+                    {(e.lines ?? []).map((l) => <p class="cv__line">{l}</p>)}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    gap: clamp(2rem, 7vw, 6rem);
+    align-items: start;
+    padding-top: clamp(1rem, 3vw, 2.5rem);
+  }
+  .about__side {
+    position: sticky;
+    top: 2rem;
+  }
+  .about__side :global(.portrait) {
+    width: min(15rem, 60vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .about__name {
+    margin-top: 1.75rem;
+    font-size: 1.375rem;
+    font-weight: 400;
+    letter-spacing: 0.005em;
+  }
+  .about__desc {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: 0.85rem;
+    font-size: 0.95rem;
+    font-style: italic;
+    font-weight: 300;
+  }
+  .about__links {
+    display: grid;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--hair);
+  }
+  .about__links li {
+    border-bottom: 1px solid var(--hair);
+  }
+  .about__links a {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0.1rem;
+    text-decoration: none;
+  }
+  .about__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  .about__links .thin {
+    color: var(--ink-soft);
+  }
+
+  .bio {
+    max-width: 40rem;
+    font-weight: 300;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .cv {
+    columns: 2 21rem;
+    column-gap: clamp(2rem, 5vw, 4rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .cv__section {
+    break-inside: avoid;
+    margin-bottom: 2.25rem;
+  }
+  .cv__section h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+  }
+  .cv__section li {
+    margin-bottom: 0.7rem;
+    break-inside: avoid;
+  }
+  .cv__row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+  }
+  .cv__title {
+    font-weight: 500;
+  }
+  .cv__dots {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 1px dotted var(--ink-faint);
+    transform: translateY(-0.22em);
+  }
+  .cv__years {
+    font-weight: 300;
+    white-space: nowrap;
+  }
+  .cv__line {
+    font-size: var(--step--1);
+    font-weight: 300;
+    line-height: 1.45;
+    padding-left: 0.85rem;
+    color: var(--ink);
+  }
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+    .about__side {
+      position: static;
+    }
+  }
+</style>

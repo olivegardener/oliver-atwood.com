@@ -1,0 +1,67 @@
+---
+import Mark from './Mark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { site, href } from '../lib/data';
+
+const path = Astro.url.pathname;
+const nav = [
+  { label: 'Work', to: '/work/' },
+  { label: 'About', to: '/about/' },
+];
+const isCurrent = (to: string) => path.startsWith(href(to));
+---
+
+<header class="header wrap">
+  <a class="brand" href={href('/')} aria-label={`${site.name}, home`}>
+    <Mark size={26} />
+    <span class="brand__name">{site.name}</span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    {
+      nav.map((n) => (
+        <a href={href(n.to)} aria-current={isCurrent(n.to) ? 'page' : undefined}>
+          {n.label}
+        </a>
+      ))
+    }
+    <ThemeToggle />
+  </nav>
+</header>
+
+<style>
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: clamp(1.25rem, 2.6vw, 2rem);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+  .brand__name {
+    font-size: 1.125rem;
+    font-weight: 300;
+    letter-spacing: 0.005em;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.1rem, 3vw, 2rem);
+    font-size: var(--step--1);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .nav a {
+    text-decoration: none;
+    padding-block: 0.25rem;
+    border-bottom: 1px solid transparent;
+  }
+  .nav a:hover,
+  .nav a[aria-current='page'] {
+    border-bottom-color: var(--ink);
+  }
+</style>

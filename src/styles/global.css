@@ -1,0 +1,287 @@
+/*
+  Design tokens and base styles.
+
+  The visual language follows the 2024 portfolio: white pages with wide
+  margins, hairline frames that end in small dots, condensed caps titles,
+  Montserrat text, and a blush cover (kept in the print portfolio only). Values marked "portfolio" were sampled
+  from OA_Portfolio_24.pdf.
+*/
+
+@import '@fontsource-variable/montserrat/wght.css';
+@import '@fontsource-variable/montserrat/wght-italic.css';
+@import '@fontsource-variable/jost/wght.css';
+
+/*
+  Condensed caps. The portfolio sets titles in Futura PT Condensed Medium
+  (Adobe Fonts, not self-hostable). Apple devices ship Futura Condensed Medium,
+  so they get the real letterforms from the first family below. Everything
+  else falls through to Sofia Sans Extra Condensed, scaled to Futura's width.
+  To use an Adobe Fonts web project instead, add its <link> in Base.astro and
+  put "futura-pt-condensed" first in --font-cond.
+*/
+@font-face {
+  font-family: 'OA Futura Condensed';
+  src: local('Futura Condensed Medium'), local('Futura-CondensedMedium');
+  font-weight: 500;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'OA Condensed Web';
+  src: url('../../node_modules/@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 1 1000;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 114%;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Colour, light theme. The dark values are set twice below: once for a
+     dark system setting with no stored choice, once for a stored "dark"
+     choice (see the script in Base.astro). Plain values are used instead of
+     light-dark() so that older browsers get the same result. */
+  --paper: #ffffff;
+  --ink: #231f20; /* portfolio text colour */
+  --ink-soft: #5c5758;
+  --ink-faint: #8d8889;
+  --hair: #bdb9b9; /* 0.25 pt frame lines */
+  --blush: #efe4de; /* portfolio cover */
+  --panel: #353332; /* portfolio map legend panels */
+  --panel-ink: #f2ede9;
+  --figure-bg: transparent; /* ground behind figures drawn on white */
+  --figure-line: transparent;
+
+  /* Type */
+  --font-text: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+  --font-display: 'Jost Variable', 'Futura', 'Century Gothic', sans-serif;
+  --font-cond: 'OA Futura Condensed', 'OA Condensed Web', 'Arial Narrow', sans-serif;
+
+  --step--2: 0.6875rem; /* 11px  captions, page-number style labels */
+  --step--1: 0.8125rem; /* 13px  credits, meta */
+  --step-0: 0.9375rem; /* 15px  body */
+  --step-1: 1.1875rem; /* 19px  deck */
+  --step-2: clamp(2.1rem, 1.6rem + 2.2vw, 3rem); /* project and section titles */
+
+  /* Space */
+  --gutter: clamp(1.25rem, 4vw, 3.25rem);
+  --page-max: 82rem;
+  --notch: 2.75rem; /* where frame lines start, measured from the open corner */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #1c1a19;
+    --ink: #ebe6e2;
+    --ink-soft: #b4ada9;
+    --ink-faint: #857e7a;
+    --hair: #55504e;
+    --blush: #29231f;
+    --panel: #262321;
+    --figure-bg: #ffffff;
+    --figure-line: #55504e;
+  }
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1c1a19;
+  --ink: #ebe6e2;
+  --ink-soft: #b4ada9;
+  --ink-faint: #857e7a;
+  --hair: #55504e;
+  --blush: #29231f;
+  --panel: #262321;
+  --figure-bg: #ffffff;
+  --figure-line: #55504e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--hair);
+  transition: text-decoration-color 0.2s;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---- Type roles ------------------------------------------------------- */
+
+/* Condensed caps: project titles, section titles, strip labels. */
+.cond {
+  font-family: var(--font-cond);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.012em;
+  line-height: 1.02;
+}
+.title {
+  font-size: var(--step-2);
+}
+.label {
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+}
+
+/* Bold line under a title. */
+.deck {
+  font-size: var(--step-1);
+  font-weight: 650;
+  line-height: 1.22;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.prose p + p {
+  margin-top: 0.75em;
+}
+.prose {
+  max-width: 34rem;
+  text-wrap: pretty;
+}
+
+/* Italic credit line ("Team: ..."). */
+.credit {
+  font-size: var(--step--1);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* Small light text: captions, folio numbers, years. */
+.small {
+  font-size: var(--step--2);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+.meta {
+  font-size: var(--step--1);
+  font-weight: 300;
+}
+.thin {
+  font-weight: 300;
+}
+
+/* Wide-tracked light caps, as on the portfolio cover. */
+.display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em; /* cancel the trailing track so centred text is optically centred */
+}
+
+/* ---- Rule that starts with a dot (section title underline) ------------ */
+
+.rule {
+  position: relative;
+  height: 1px;
+  background: var(--hair);
+}
+.rule::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-faint);
+  background: var(--paper);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  background: var(--paper);
+  padding: 0.5rem 0.75rem;
+  z-index: 10;
+}
+.skip:focus {
+  top: 0.5rem;
+}

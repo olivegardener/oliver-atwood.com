@@ -1,0 +1,62 @@
+# Figures for /work/who-makes-the-city/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+# From the original file. In the 2024 portfolio: spread 15, clip [345, 129, 758, 467].
+- slug: who-makes-the-city
+  name: framework-diagram
+  file: "WorkSample/602/CDA_Diagram_Final.png"
+  crop: [0.2064, 0.0684, 0.7914, 0.8079]
+# From the original file. In the 2024 portfolio: spread 15, clip [883, 41, 1471, 554].
+- slug: who-makes-the-city
+  name: block-axon
+  file: "WorkSample/602/TC_Axon_Final_Anno-01.jpg"
+  crop: [0.1243, 0.021, 0.815, 0.9536]
+# Rebuilt from the three original renders, each cropped to the frame it was
+# shown through on spread 15 of the 2024 portfolio (three 154.09 pt squares
+# inside clip [1486, 43, 1642, 553]) and set where that frame sat. The middle
+# crop stops just short of the top and bottom of the file to leave out a dark
+# line on its first and last rows of pixels, and the top crop starts 9 px
+# down to leave out dark specks along the top of that file. The portfolio set all three at 75% opacity on the white
+# page, and `opacity` keeps that look; delete the three `opacity` lines to show
+# the renders at full strength.
+- slug: who-makes-the-city
+  name: street-scenes
+  max: 3600
+  compose:
+    size: [154.09, 510.24]
+    panels:
+      - file: "WorkSample/602/TC_MuralViewPeople_TC_MuralViewPeople_TC_MuralViewPeople-01.jpg"
+        crop: [0.2982, 0.0027, 0.8996, 0.9322]
+        box: [0, 0, 154.09, 154.09]
+        opacity: 0.75
+      - file: "WorkSample/602/TC_InteriorView-01.jpg"
+        crop: [0.0244, 0.0006, 0.6715, 0.9996]
+        box: [0, 178.07, 154.09, 332.16]
+        opacity: 0.75
+      - file: "WorkSample/602/View_Community_Garden_P9.jpg"
+        crop: [0.3529, 0.0, 1.0, 1.0]
+        box: [0, 356.14, 154.09, 510.24]
+        opacity: 0.75
+# From the original file. In the 2024 portfolio: spread 10, clip [1276, 84, 1420, 483].
+- slug: who-makes-the-city
+  name: strip
+  file: "Website/TC_Axon_Crop.png"
+  crop: [0.3929, 0.0264, 0.6821, 0.835]
+  max: 1663
+# Card frames for the strip rotation (aspect 128:355). The first frame is the resting image, "strip" above.
+# Strip: tall slice of the interior render of the prefabrication hall (workers in teal overalls under a timber and steel roof). Cut from TC_InteriorView-01.jpg, pixel crop x 1683-2873, full height of 5100x3300.
+- slug: who-makes-the-city
+  name: strip-interior
+  file: "WorkSample/602/TC_InteriorView-01.jpg"
+  crop: [0.33, 0.0, 0.5633, 1.0]
+  max: 1800
+# Strip: tall slice of the community garden render (people carrying produce in front of a brick wall, trees behind). Cut from View_Community_Garden_P9.jpg, full height of 5100x3300.
+- slug: who-makes-the-city
+  name: strip-garden
+  file: "WorkSample/602/View_Community_Garden_P9.jpg"
+  crop: [0.55, 0.0, 0.7833, 1.0]
+  max: 1800
+# Strip: tall slice of the mural plaza render (people crossing a plaza, mural and shade canopy under a steel truss). Cut from the MuralViewPeople render, full height of 5100x3300.
+- slug: who-makes-the-city
+  name: strip-mural
+  file: "WorkSample/602/TC_MuralViewPeople_TC_MuralViewPeople_TC_MuralViewPeople-01.jpg"
+  crop: [0.5, 0.0, 0.7333, 1.0]
+  max: 1800

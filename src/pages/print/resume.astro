@@ -1,0 +1,232 @@
+---
+// One-page resume, letter size. Layout and type sizes follow OA_Resume_24.indd
+// (Montserrat; 54 pt margins; years in a 63 pt column). The public build
+// carries no phone number or references; OA_PRIVATE=1 adds them from
+// private/private.yaml for the copy Oliver sends directly.
+import Print from '../../layouts/Print.astro';
+import Mark from '../../components/Mark.astro';
+import { site, cv, privateData } from '../../lib/data';
+
+const priv = privateData();
+const r = cv.resume;
+const contact = priv
+  ? [priv.phone, site.email, site.location].filter(Boolean)
+  : [site.email, site.url.replace('https://', ''), 'linkedin.com/in/oliveratwood'];
+---
+
+<Print title={`${site.name}, Resume`} size="letter">
+  <article class="sheet resume">
+    <header class="head">
+      <h1>{site.name}</h1>
+      <div class="head__row">
+        <Mark size={45} />
+        <ul>
+          {contact.map((c: string) => <li>{c}</li>)}
+        </ul>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section>
+        <h2>Education</h2>
+        {
+          cv.education.map((e: any) => (
+            <div class="entry entry--edu">
+              <span class="years">{e.years}</span>
+              <div>
+                <h3>{e.institution}</h3>
+                {(e.resume_lines ?? e.lines).map((l: string) => <p class="sub">{l}</p>)}
+              </div>
+            </div>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Professional Experience</h2>
+        {
+          r.experience.map((e: any) => (
+            <div class="entry">
+              <span class="years">{e.years}</span>
+              <div>
+                <h3>{e.title}</h3>
+                {e.lines.map((l: string) => <p class="sub">{l}</p>)}
+              </div>
+            </div>
+          ))
+        }
+      </section>
+
+      {
+        priv ? (
+          <section>
+            <h2>References</h2>
+            {(priv.references ?? []).map((p: any) => (
+              <div class="ref">
+                <h3>{p.name}</h3>
+                {(p.lines ?? []).map((l: string) => <p class="sub">{l}</p>)}
+              </div>
+            ))}
+          </section>
+        ) : (
+          <section>
+            <h2>{r.left_middle.title}</h2>
+            {r.left_middle.items.map((p: any) => (
+              <div class="ref">
+                <h3>{p.title}</h3>
+                {(p.lines ?? []).map((l: string) => <p class="sub">{l}</p>)}
+              </div>
+            ))}
+          </section>
+        )
+      }
+
+      <section>
+        <h2>{r.right_middle.title}</h2>
+        {
+          r.right_middle.items.map((e: any) => (
+            <div class="entry entry--text">
+              <span class="years">{e.years}</span>
+              <div>
+                <h3>{e.title}</h3>
+                <p class="sub">{e.text}</p>
+              </div>
+            </div>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="skills">
+          {
+            (cv.resume.skills ?? cv.skills).map((s: any) => (
+              <div>
+                <dt>{s.area}</dt>
+                <dd>{s.tools}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section>
+        <h2>Teaching Experience</h2>
+        {
+          r.teaching.map((e: any) => (
+            <div class="entry entry--tight">
+              <span class="years">{e.years}</span>
+              <div>
+                <h3>{e.title}</h3>
+                <p class="sub">{e.text}</p>
+              </div>
+            </div>
+          ))
+        }
+      </section>
+    </div>
+  </article>
+</Print>
+
+<style>
+  /* Vertical rhythm, in points, from the InDesign file: section heads 25 pt
+     above their first entry; one-line entries on a 28 pt pitch. The 2024
+     resume had five experience entries; this one has six, so the rows start
+     9 pt higher and sit 20 pt apart to keep everything on one page. */
+  .resume {
+    padding: 44pt 54pt 0;
+  }
+  .head h1 {
+    font-size: 24pt;
+    font-weight: 300;
+    line-height: 29pt;
+  }
+  .head__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10pt;
+    margin: 2pt 0 0 11pt;
+    font-weight: 300;
+    line-height: 12pt;
+    letter-spacing: 0.02em;
+  }
+  .head__row :global(svg) {
+    stroke-width: 0.3;
+  }
+  .head__row ul {
+    margin-top: 4pt;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 261pt 1fr;
+    row-gap: 14pt;
+    margin-top: 26pt;
+    align-items: start;
+  }
+  h2 {
+    font-size: 14pt;
+    font-weight: 500;
+    line-height: 17pt;
+    margin-bottom: 8pt;
+  }
+  h3 {
+    font-size: 10pt;
+    font-weight: 500;
+    line-height: 12pt;
+  }
+  .years {
+    font-weight: 200;
+    line-height: 12pt;
+  }
+  .sub {
+    font-size: 8pt;
+    font-weight: 200;
+    line-height: 10pt;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 63pt 1fr;
+    margin-bottom: 4.7pt;
+  }
+  .entry .sub:first-of-type {
+    margin-top: 1.3pt;
+  }
+  .entry .sub {
+    white-space: nowrap;
+  }
+  .entry--edu {
+    margin-bottom: 12pt;
+  }
+  .entry--edu .sub {
+    line-height: 14pt;
+  }
+  .entry--edu .sub:first-of-type {
+    margin-top: 4pt;
+  }
+  .entry--text {
+    margin-bottom: 8pt;
+  }
+  .entry--text .sub {
+    white-space: normal;
+  }
+  .entry--tight {
+    margin-bottom: 7.2pt;
+  }
+  .ref {
+    margin-bottom: 11pt;
+    padding-right: 30pt;
+  }
+  .ref .sub:first-of-type {
+    margin-top: 2pt;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 96pt 1fr;
+    font-size: 8pt;
+    line-height: 15.6pt;
+  }
+  .skills dd {
+    font-weight: 200;
+  }
+</style>

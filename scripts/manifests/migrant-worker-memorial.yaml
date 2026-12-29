@@ -1,0 +1,7 @@
+# Figures for /work/migrant-worker-memorial/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+# From the original file. In the 2024 portfolio: spread 18, clip [1221, 43, 1642, 327].
+- {slug: migrant-worker-memorial, name: portal-photo, file: "WorkSample/MAWM/Construction-5.tif", crop: [0.0486, 0.0014, 0.7636, 0.9657]}
+# From the original file. In the 2024 portfolio: spread 18, clip [883, 353, 1642, 554].
+- {slug: migrant-worker-memorial, name: section-rendering, file: "WorkSample/MAWM/Construction-6.tif", crop: [0.2379, 0.01, 0.9407, 0.3786]}
+# From the original file. In the 2024 portfolio: spread 17, clip [1106, 85, 1250, 482].
+- {slug: migrant-worker-memorial, name: strip, file: "WorkSample/MAWM/IMG_1179.JPG", crop: [0.525, 0.0, 0.7629, 0.9989], max: 1800}

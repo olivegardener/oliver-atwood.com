@@ -1,0 +1,961 @@
+---
+// Portfolio, A4 landscape, printed to OliverAtwood_Portfolio.pdf by
+// scripts/build-pdfs.mjs. Follows OA_Portfolio_24.indd: a blush cover, the
+// resume, a contents page, then for each section an opener spread followed by
+// its projects. Every project starts on a left-hand page. All positions are in
+// points and were measured on private/source/OA_Portfolio_24_Spreads.pdf; the
+// comments say where each value comes from.
+//
+// Pagination is computed here, before anything is rendered, so the contents
+// page and the page numbers always agree. Figure placement comes from
+// src/lib/print-layout.ts (slicing-tree packing, every figure shown whole).
+import { getImage } from 'astro:assets';
+import Print from '../../layouts/Print.astro';
+import Mark from '../../components/Mark.astro';
+import Rule from '../../components/print/Rule.astro';
+import ProjectText from '../../components/print/ProjectText.astro';
+import { site, cv, projectsBySection, type Project } from '../../lib/data';
+import {
+  getMeasure,
+  countLines,
+  paragraphs,
+  planSpread,
+  planCompact,
+  COL,
+  COMPACT,
+  type Placed,
+  type SpreadPlan,
+  type CompactPlan,
+} from '../../lib/print-layout';
+
+// ---------------------------------------------------------------- images --
+// JPEG at about 150 ppi of printed width for the web edition; 300 ppi for the
+// print edition (node scripts/build-pdfs.mjs --hires sets OA_HIRES=1).
+const HIRES = process.env.OA_HIRES === '1';
+const PPI = HIRES ? 300 : 150;
+const QUALITY = HIRES ? 90 : 78;
+async function jpeg(src: ImageMetadata, printedWidthPt: number): Promise<string> {
+  const width = Math.min(src.width, Math.ceil((printedWidthPt / 72) * PPI));
+  const img = await getImage({ src, width, format: 'jpeg', quality: QUALITY });
+  return img.src;
+}
+const pt = (v: number) => `${+v.toFixed(2)}pt`;
+
+// ------------------------------------------------------------ projects --
+const m = await getMeasure();
+// Academic projects use the frame that is open on its right side (spreads
+// 11 to 16); the other sections use the frame with an open top-left corner.
+const OPEN_SIDE = new Set(['academic']);
+// Built work in 2024 used one page per project (spreads 18 and 19). A project
+// gets that layout when its text is short and it has few figures, and only if
+// another such project follows it in the same section to share the spread.
+const COMPACT_MAX_WORDS = 70;
+const COMPACT_MAX_FIGS = 4;
+const CAP_H = 11; // room under a figure for a one-line caption
+
+async function prepare(p: Project) {
+  const d = p.data;
+  for (const id of d.lead) if (!d.figures.some((f) => f.id === id)) throw new Error(`${p.id}: lead figure "${id}" is not in figures`);
+  const text = { title: d.title, deck: d.deck, paras: paragraphs(p.body), credit: d.credit, team: d.team, links: d.links };
+  const figs = d.figures.map((f) => ({ id: f.id, r: f.src.width / f.src.height, capH: f.caption ? CAP_H : 0 }));
+  const words = text.paras.join(' ').split(/\s+/).filter(Boolean).length;
+  let compact: CompactPlan | null = null;
+  if (words <= COMPACT_MAX_WORDS && figs.length <= COMPACT_MAX_FIGS) {
+    // `gallery: columns` pairs the figures after the lead ones left and right
+    // on the project page; the one-page layout keeps each pair side by side.
+    const rest = d.figures.map((f, i) => i).filter((i) => !d.lead.includes(d.figures[i].id));
+    const beside: [number, number][] = [];
+    if (d.gallery === 'columns') for (let i = 0; i + 1 < rest.length; i += 2) beside.push([rest[i], rest[i + 1]]);
+    // No plan keeps the pairs side by side: the project gets a spread instead.
+    const c = planCompact(m, text, figs, beside);
+    // Keep the text in the top half and the page reasonably full.
+    if (c && c.score >= 0.5 && c.textBottom <= 340) compact = c;
+  }
+  const spread = planSpread(m, text, figs, d.lead, OPEN_SIDE.has(d.section));
+  return { p, compact, spread, openSide: OPEN_SIDE.has(d.section) };
+}
+type Info = Awaited<ReturnType<typeof prepare>>;
+
+// ---------------------------------------------------------------- panels --
+// Groups of text cards (frontmatter `panels`) are printed on pages of their
+// own after a project's figures: a condensed-caps title, then cards on a grid,
+// each a name and one line under a hairline that starts in a dot. Sizes are
+// in points and are also used by the CSS below (.pgroup, .pcard), so change
+// both together. Groups are never split across pages.
+const PANEL = {
+  x: 85, // as the text column (COL.x)
+  w: 672, // to x 757
+  top: 80,
+  bottom: 532, // as COL.bottom
+  colGap: 20,
+  titleH: 20, // 16 pt title on a 20 pt line
+  noteLH: 11,
+  noteGap: 3,
+  cardsTop: 13, // title (or note) to the first row of cards
+  rule: 2, // the Rule component's height
+  pad: 6, // rule to the card's name
+  nameLH: 12,
+  lineTop: 1.5,
+  lineLH: 11,
+  rowGap: 15,
+  groupGap: 30,
+};
+type Panel = Project['data']['panels'][number];
+function panelCols(n: number) {
+  // Three to five columns: the fewest rows first, then the fullest last row.
+  let best = { cols: 3, rows: Infinity, full: 0 };
+  for (const cols of [5, 4, 3]) {
+    const rows = Math.ceil(n / cols);
+    const full = (n - (rows - 1) * cols) / cols;
+    if (rows < best.rows || (rows === best.rows && full > best.full)) best = { cols, rows, full };
+  }
+  return best.cols;
+}
+function planPanel(g: Panel) {
+  const cols = panelCols(g.cards.length);
+  const cardW = (PANEL.w - PANEL.colGap * (cols - 1)) / cols;
+  const cardH = (c: Panel['cards'][number]) =>
+    PANEL.rule + PANEL.pad + PANEL.nameLH * countLines(m, c.name, 'bold', 9, cardW) + PANEL.lineTop + PANEL.lineLH * countLines(m, c.line, 'light', 8, cardW - 2);
+  let cards = 0;
+  for (let i = 0; i < g.cards.length; i += cols) cards += Math.max(...g.cards.slice(i, i + cols).map(cardH)) + (i > 0 ? PANEL.rowGap : 0);
+  const note = g.note ? PANEL.noteGap + PANEL.noteLH * countLines(m, g.note, 'light', 8, PANEL.w * 0.7) : 0;
+  return { g, cols, cardW, h: PANEL.titleH + note + PANEL.cardsTop + cards };
+}
+type PanelPlan = ReturnType<typeof planPanel>;
+function planPanels(id: string, panels: Panel[]): PanelPlan[][] {
+  const room = PANEL.bottom - PANEL.top;
+  const out: PanelPlan[][] = [];
+  let used = 0;
+  for (const g of panels.map(planPanel)) {
+    if (g.h > room) throw new Error(`portfolio: ${id} panel "${g.g.id}" is taller than a page (${g.h.toFixed(0)} pt)`);
+    if (!out.length || used + PANEL.groupGap + g.h > room) {
+      out.push([g]);
+      used = g.h;
+    } else {
+      out[out.length - 1].push(g);
+      used += PANEL.groupGap + g.h;
+    }
+  }
+  return out;
+}
+
+type Page =
+  | { kind: 'cover' | 'blank' | 'resume' | 'contents' | 'back' }
+  | { kind: 'panels'; info: Info; groups: PanelPlan[] }
+  | { kind: 'opener-title' | 'opener-strips'; section: any }
+  | { kind: 'text'; info: Info; plan: SpreadPlan }
+  | { kind: 'figures'; info: Info; placed: Placed[] }
+  | { kind: 'compact'; info: Info; plan: CompactPlan };
+
+const sections = await projectsBySection();
+const pages: Page[] = [{ kind: 'cover' }, { kind: 'blank' }, { kind: 'resume' }, { kind: 'blank' }, { kind: 'contents' }];
+// Page n is a left-hand page when n is even, as in the 2024 book (cover = 1).
+const ensureLeft = () => {
+  if (pages.length % 2 === 0) pages.push({ kind: 'blank' });
+};
+const toc: { title: string; page: number; projects: { title: string; page: number }[] }[] = [];
+
+for (const s of sections) {
+  ensureLeft();
+  const entry = { title: s.title, page: pages.length + 1, projects: [] as { title: string; page: number }[] };
+  toc.push(entry);
+  pages.push({ kind: 'opener-title', section: s }, { kind: 'opener-strips', section: s });
+  const infos = await Promise.all(s.projects.map(prepare));
+  for (let i = 0; i < infos.length; i++) {
+    const a = infos[i];
+    const b = infos[i + 1];
+    ensureLeft();
+    for (const x of [a, b]) if (x?.compact && x.p.data.panels.length) throw new Error(`portfolio: ${x.p.id} has panels, which the one-page layout does not print`);
+    if (a.compact && b?.compact) {
+      entry.projects.push({ title: a.p.data.title, page: pages.length + 1 });
+      pages.push({ kind: 'compact', info: a, plan: a.compact });
+      entry.projects.push({ title: b.p.data.title, page: pages.length + 1 });
+      pages.push({ kind: 'compact', info: b, plan: b.compact });
+      i++;
+    } else if (a.compact && a.p.data.figures.length < 2) {
+      // Too few figures for a spread: one page and a blank facing page.
+      entry.projects.push({ title: a.p.data.title, page: pages.length + 1 });
+      pages.push({ kind: 'compact', info: a, plan: a.compact }, { kind: 'blank' });
+    } else {
+      entry.projects.push({ title: a.p.data.title, page: pages.length + 1 });
+      pages.push({ kind: 'text', info: a, plan: a.spread });
+      for (const placed of a.spread.pages) pages.push({ kind: 'figures', info: a, placed });
+      for (const groups of planPanels(a.p.id, a.p.data.panels)) pages.push({ kind: 'panels', info: a, groups });
+    }
+  }
+}
+ensureLeft();
+pages.push({ kind: 'back' });
+
+// Every figure of every project must be printed exactly once.
+const seen = new Map<string, number[]>();
+for (const pg of pages) {
+  const placed = pg.kind === 'text' ? pg.plan.first : pg.kind === 'figures' ? pg.placed : pg.kind === 'compact' ? pg.plan.placed : [];
+  if (!('info' in pg)) continue;
+  const list = seen.get(pg.info.p.id) ?? [];
+  list.push(...placed.map((p) => p.i));
+  seen.set(pg.info.p.id, list);
+}
+for (const s of sections)
+  for (const p of s.projects) {
+    const got = (seen.get(p.id) ?? []).slice().sort((x, y) => x - y).join(',');
+    const want = p.data.figures.map((_, i) => i).join(',');
+    if (got !== want) throw new Error(`portfolio: ${p.id} prints figures [${got}], expected [${want}]`);
+  }
+
+// Resolve every placed figure to a JPEG sized for its printed width.
+async function figures(info: Info, placed: Placed[]) {
+  return Promise.all(
+    placed.map(async (pl) => {
+      const f = info.p.data.figures[pl.i];
+      return { ...pl, src: await jpeg(f.src, pl.w), alt: f.alt, caption: f.caption };
+    }),
+  );
+}
+const rendered = await Promise.all(
+  pages.map(async (pg) => {
+    if (pg.kind === 'text') return figures(pg.info, pg.plan.first);
+    if (pg.kind === 'figures') return figures(pg.info, pg.placed);
+    if (pg.kind === 'compact') return figures(pg.info, pg.plan.placed);
+    return [];
+  }),
+);
+
+// --------------------------------------------------------------- strips --
+// Section opener strips (spread 4): 144.3 x 399.3 pt on a 170.1 pt pitch,
+// x 94 to 747.9, top 83.8. Up to four keep that size, centred; five to seven
+// share the same width in one row; more wrap to two rows.
+const STRIP = { left: 94, width: 653.9, top: 83.8, w: 144.3, h: 399.3, gap: 25.8, label: 16 };
+async function strips(projects: Project[]) {
+  const n = projects.length;
+  let perRow = n <= 4 ? n : n <= 7 ? n : Math.ceil(n / 2);
+  const rows = Math.ceil(n / perRow);
+  const gap = n <= 4 ? STRIP.gap : 16;
+  const w = n <= 4 ? STRIP.w : (STRIP.width - gap * (perRow - 1)) / perRow;
+  const label = n <= 4 ? STRIP.label : 13;
+  // Two rows split the strip height, less one label band and a 16 pt row gap.
+  const h = rows === 1 ? STRIP.h : (STRIP.h - 28 - 16) / 2;
+  const items = await Promise.all(
+    projects.map(async (p) => {
+      const s = p.data.strip;
+      // object-fit: cover, so the image is printed at the larger of the two scales.
+      const printedW = Math.max(w, (h * s.width) / s.height);
+      return { title: p.data.title, src: await jpeg(s, printedW), pos: p.data.stripPosition };
+    }),
+  );
+  return { items, w, h, gap, label, perRow };
+}
+const stripSets = new Map<string, Awaited<ReturnType<typeof strips>>>();
+for (const s of sections) stripSets.set(s.id, await strips(s.projects));
+
+// ------------------------------------------------------------- contents --
+// 2024 contents (spread 3): section heads on a 127.6 pt pitch with four
+// projects each, project rows 22 pt apart. If the list would run past the
+// frame it is set in two columns.
+const tocHeight = toc.reduce((h, s) => h + 36.5 + 22 * s.projects.length, 0);
+const tocCols = 131 + tocHeight > 535 ? 2 : 1;
+const TOC_W = tocCols === 1 ? 441.8 : 337.05; // 1 col: x 85.3 to 527.1
+
+// --------------------------------------------------------------- resume --
+// Public data only, as in resume.astro: no phone number, no references.
+const r = cv.resume;
+const contact = [site.email, site.url.replace('https://', ''), 'linkedin.com/in/oliveratwood'];
+// Each job's sub-lines are joined into one, as on the 2024 page.
+const jobs = r.experience.map((e: any) => ({ ...e, sub: e.lines.join(', ') }));
+// The page holds three rows of two sections whose heads align across both
+// columns. At the 2024 rhythm the rows end near y 532; when the data needs
+// more room than that, a tighter rhythm (smaller gaps, same type sizes) is
+// used. Heights are estimated per row from the larger of its two sections.
+const RS_LOOSE = { entryMb: 4.6, eduMb: 14.4, eduLh: 16, refMb: 6.3, skillLh: 16, rowGap: 9 };
+const RS_TIGHT = { entryMb: 1.6, eduMb: 9, eduLh: 13, refMb: 3, skillLh: 13.5, rowGap: 5 };
+function resumeBottom(k: typeof RS_LOOSE) {
+  const head = 17 + 7.9;
+  const lines = (t: string, w: number) => countLines(m, t, 'light', 8, w);
+  const entry = (sub: string) => 12 + 1 + 10 * lines(sub, 217) + k.entryMb;
+  const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+  const edu = sum(cv.education.map((e: any) => 12 - 1.5 + (e.resume_lines ?? e.lines).length * k.eduLh + k.eduMb));
+  const exp = sum(jobs.map((e: any) => entry(e.sub)));
+  const pubs = sum(r.left_middle.items.map((p: any) => 12 + 1.4 + 10 * sum(p.lines.map((l: string) => lines(l, 220))) + k.refMb));
+  const research = sum(r.right_middle.items.map((e: any) => entry(e.text)));
+  const skills = (cv.resume.skills ?? cv.skills).length * k.skillLh - 4.6;
+  const teaching = sum(r.teaching.map((e: any) => entry(e.text)));
+  return 51.5 + 3 * head + Math.max(edu, exp) + Math.max(pubs, research) + Math.max(skills, teaching) + 2 * k.rowGap;
+}
+const resumeTight = resumeBottom(RS_LOOSE) > 540;
+const rs = resumeTight ? RS_TIGHT : RS_LOOSE;
+
+const isLeft = (i: number) => (i + 1) % 2 === 0;
+const numbered = (pg: Page) => !['cover', 'blank', 'resume', 'contents', 'back'].includes(pg.kind);
+---
+
+<Print title={`${site.name}, Portfolio`} size="a4-landscape">
+  {
+    pages.map((pg, i) => {
+      const left = isLeft(i);
+      const figs = rendered[i];
+      const pn = numbered(pg) && <p class:list={['pn', left ? 'pn--left' : 'pn--right']}>{i + 1}</p>;
+      const figEls = figs.map((f: any) => (
+        <>
+          <img class="fig" src={f.src} alt={f.alt} style={`left:${pt(f.x)};top:${pt(f.y)};width:${pt(f.w)};height:${pt(f.h)}`} />
+          {f.caption && (
+            <p class="cap" style={`left:${pt(f.x)};top:${pt(f.y + f.h + 2)};width:${pt(f.w)}`}>
+              {f.caption}
+            </p>
+          )}
+        </>
+      ));
+
+      if (pg.kind === 'cover')
+        return (
+          <article class="sheet cover">
+            {/* Frame and dots: OA_Portfolio_24 p. 1, rect 21.1,19.4 to 820.5,572.2; the
+                bottom rule stops at dots centred on x 399.8 and 441.8. */}
+            <svg class="art" viewBox="0 0 841.89 595.28" aria-hidden="true">
+              <path d="M398.8 572.2H21.1V19.4H820.5V572.2H442.8" />
+              <circle cx="399.8" cy="572.2" r="0.75" />
+              <circle cx="441.8" cy="572.2" r="0.75" />
+            </svg>
+            <div class="cover__text">
+              <p class="cover__word">Portfolio</p>
+              <p class="cover__name">{site.name}</p>
+            </div>
+            <Mark class="cover__mark" size={36} />
+          </article>
+        );
+
+      if (pg.kind === 'back')
+        return (
+          <article class="sheet cover">
+            {/* Back cover, p. 38: frame 21.3 to 820.6 / 574.0, horizon line and sun at the centre. */}
+            <svg class="art" viewBox="0 0 841.89 595.28" aria-hidden="true">
+              <path d="M398.9 574H21.3V21.3H820.6V574H443" />
+              <circle cx="399.9" cy="574" r="0.75" />
+              <circle cx="442" cy="574" r="0.75" />
+              <path class="sun" d="M350.1 297.6H491.8M393.5 297.6a27.45 27.45 0 0 1 54.9 0" />
+              <path class="sun sun--set" d="M393.5 297.6a27.45 27.45 0 0 0 54.9 0" />
+            </svg>
+            <Mark class="back__mark" size={36} />
+          </article>
+        );
+
+      if (pg.kind === 'blank') return <article class="sheet" />;
+
+      if (pg.kind === 'resume')
+        return (
+          <article class="sheet resume" style={`--rs-entry-mb:${pt(rs.entryMb)};--rs-edu-mb:${pt(rs.eduMb)};--rs-edu-lh:${pt(rs.eduLh)};--rs-ref-mb:${pt(rs.refMb)};--rs-skill-lh:${pt(rs.skillLh)};--rs-row-gap:${pt(rs.rowGap)}`}>
+            <header class="rs-head">
+              <h1>{site.name}</h1>
+              <div class="rs-head__row">
+                <Mark class="rs-mark" size={43} />
+                <ul>
+                  {contact.map((c) => (
+                    <li>{c}</li>
+                  ))}
+                </ul>
+              </div>
+            </header>
+            <div class="rs-grid">
+              <section>
+                <h2>Education</h2>
+                {cv.education.map((e: any) => (
+                  <div class="rs-entry rs-entry--edu">
+                    <span class="rs-years">{e.years}</span>
+                    <div>
+                      <h3>{e.institution}</h3>
+                      {(e.resume_lines ?? e.lines).map((l: string) => (
+                        <p class="rs-sub">{l}</p>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </section>
+              <section>
+                <h2>Professional Experience</h2>
+                {jobs.map((e: any) => (
+                  <div class="rs-entry">
+                    <span class="rs-years">{e.years}</span>
+                    <div>
+                      <h3>{e.title}</h3>
+                      <p class="rs-sub">{e.sub}</p>
+                    </div>
+                  </div>
+                ))}
+              </section>
+              <section>
+                <h2>{r.left_middle.title}</h2>
+                {r.left_middle.items.map((p: any) => (
+                  <div class="rs-ref">
+                    <h3>{p.title}</h3>
+                    {p.lines.map((l: string) => (
+                      <p class="rs-sub">{l}</p>
+                    ))}
+                  </div>
+                ))}
+              </section>
+              <section>
+                <h2>{r.right_middle.title}</h2>
+                {r.right_middle.items.map((e: any) => (
+                  <div class="rs-entry">
+                    <span class="rs-years">{e.years}</span>
+                    <div>
+                      <h3>{e.title}</h3>
+                      <p class="rs-sub">{e.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </section>
+              <section>
+                <h2>Skills</h2>
+                <dl class="rs-skills">
+                  {(cv.resume.skills ?? cv.skills).map((s: any) => (
+                    <div>
+                      <dt>{s.area}</dt>
+                      <dd>{s.tools}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+              <section>
+                <h2>Teaching Experience</h2>
+                {r.teaching.map((e: any) => (
+                  <div class="rs-entry">
+                    <span class="rs-years">{e.years}</span>
+                    <div>
+                      <h3>{e.title}</h3>
+                      <p class="rs-sub">{e.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            </div>
+          </article>
+        );
+
+      if (pg.kind === 'contents')
+        return (
+          <article class="sheet">
+            {/* Spread 3: frame 44.8,42.5 to 799.4,552.8, open on the left, dots at x 43.8. */}
+            <svg class="art" viewBox="0 0 841.89 595.28" aria-hidden="true">
+              <path d="M44.8 42.5H799.4V552.8H44.8" />
+              <circle cx="43.8" cy="42.5" r="0.75" />
+              <circle cx="43.8" cy="552.8" r="0.75" />
+            </svg>
+            <div class="toc" style={`--toc-w:${pt(TOC_W)}`}>
+              <h1 class="cond toc__title">Contents</h1>
+              <Rule width={TOC_W} />
+              <div class:list={['toc__body', { 'toc__body--2': tocCols === 2 }]}>
+                {toc.map((s) => (
+                  <section class="toc__sec">
+                    <h2 class="toc__head">
+                      <span class="cond">{s.title}</span>
+                      <span class="toc__no">{s.page}</span>
+                    </h2>
+                    <Rule width={TOC_W - 42.5} />
+                    <ol>
+                      {s.projects.map((p) => (
+                        <li>
+                          <span>{p.title}</span>
+                          <span class="toc__no">{p.page}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                ))}
+              </div>
+            </div>
+          </article>
+        );
+
+      if (pg.kind === 'opener-title')
+        return (
+          <article class="sheet">
+            <div class="opener">
+              <h1 class="cond opener__title">{pg.section.title}</h1>
+              <Rule width={283.1} />
+            </div>
+            {pn}
+          </article>
+        );
+
+      if (pg.kind === 'opener-strips') {
+        const st = stripSets.get(pg.section.id)!;
+        return (
+          <article class="sheet">
+            <ul class="strips" style={`--sw:${pt(st.w)};--sh:${pt(st.h)};--sg:${pt(st.gap)};--sl:${pt(st.label)}`}>
+              {st.items.map((it) => (
+                <li>
+                  <img src={it.src} alt="" style={it.pos ? `object-position:${it.pos}` : undefined} />
+                  <p class="cond">{it.title}</p>
+                </li>
+              ))}
+            </ul>
+            {pn}
+          </article>
+        );
+      }
+
+      if (pg.kind === 'text') {
+        const { info, plan } = pg;
+        return (
+          <article class="sheet">
+            <svg class="art" viewBox="0 0 841.89 595.28" aria-hidden="true">
+              {info.openSide ? (
+                <>
+                  {/* Spread 11: open on the right, rules end at dots centred on x 798.1. */}
+                  <path d="M797.1 42.5H42.5V552.8H797.1" />
+                  <circle cx="798.1" cy="42.5" r="0.75" />
+                  <circle cx="798.1" cy="552.8" r="0.75" />
+                </>
+              ) : (
+                <>
+                  {/* Spread 5: open top-left corner, dots at (86.2, 42.5) and (42.5, 85.9). */}
+                  <path d="M87.2 42.5H799.4V552.8H42.5V86.9" />
+                  <circle cx="86.2" cy="42.5" r="0.75" />
+                  <circle cx="42.5" cy="85.9" r="0.75" />
+                </>
+              )}
+            </svg>
+            <div
+              class:list={['ptext', { 'ptext--wide': plan.textMode === 'wide' }]}
+              data-fit
+              style={`left:${pt(COL.x)};top:${pt(COL.titleTop)};width:${pt(plan.textMode === 'wide' ? 687 : plan.titleW)};height:${pt(COL.bottom - COL.titleTop)};--deck-w:${pt(plan.deckW)};--body-w:${pt(plan.bodyW)}`}
+            >
+              <ProjectText project={info.p} wide={plan.textMode === 'wide'} />
+            </div>
+            {figEls}
+            {pn}
+          </article>
+        );
+      }
+
+      if (pg.kind === 'panels')
+        return (
+          <article class="sheet">
+            <div class="ppanels" data-fit style={`left:${pt(PANEL.x)};top:${pt(PANEL.top)};width:${pt(PANEL.w)};height:${pt(PANEL.bottom - PANEL.top)}`}>
+              {pg.groups.map((gp) => (
+                <section class="pgroup" style={`--cols:${gp.cols}`}>
+                  <h2 class="cond">{gp.g.title}</h2>
+                  {gp.g.note && <p class="pgroup__note">{gp.g.note}</p>}
+                  <ul>
+                    {gp.g.cards.map((c) => (
+                      <li class="pcard">
+                        <Rule width={gp.cardW} />
+                        <h3>{c.name}</h3>
+                        <p>{c.line}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+            {pn}
+          </article>
+        );
+
+      if (pg.kind === 'compact') {
+        const { info, plan } = pg;
+        return (
+          <article class="sheet">
+            <div
+              class="ptext ptext--compact"
+              data-fit
+              style={`left:${pt(COMPACT.x)};top:${pt(COMPACT.titleTop)};width:${pt(Math.max(plan.titleW, COMPACT.deckW))};height:${pt(plan.textBottom - COMPACT.titleTop + 6)};--deck-w:${pt(COMPACT.deckW)};--body-w:${pt(COMPACT.bodyW)}`}
+            >
+              <ProjectText project={info.p} compact />
+            </div>
+            {figEls}
+            {pn}
+          </article>
+        );
+      }
+
+      // figures
+      return (
+        <article class="sheet">
+          {figEls}
+          {pn}
+        </article>
+      );
+    })
+  }
+</Print>
+
+<style>
+  /* ---- shared ---- */
+  .art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .art path,
+  .art circle {
+    fill: none;
+    stroke: var(--ink);
+  }
+  .art path {
+    stroke-width: 0.25;
+  }
+  .art circle {
+    stroke-width: 0.5;
+  }
+  .cond {
+    font-family: var(--font-cond);
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  /* Folios: Montserrat Light 8 pt, centred 21.3 pt in from the outer edge,
+     baseline 577.9 (spread 4). */
+  .pn {
+    position: absolute;
+    top: 570pt;
+    width: 20pt;
+    font-size: 8pt;
+    font-weight: 300;
+    line-height: 10pt;
+    text-align: center;
+  }
+  .pn--left {
+    left: 11.3pt;
+  }
+  .pn--right {
+    right: 11.3pt;
+  }
+  .fig {
+    position: absolute;
+    object-fit: contain;
+  }
+  /* ---- text cards (see PANEL above for the numbers) ---- */
+  .ppanels {
+    position: absolute;
+    overflow: hidden;
+  }
+  .pgroup + .pgroup {
+    margin-top: 30pt;
+  }
+  .pgroup h2 {
+    font-size: 16pt;
+    line-height: 20pt;
+    letter-spacing: 0.02em;
+  }
+  .pgroup__note {
+    max-width: 70%;
+    margin-top: 3pt;
+    font-size: 8pt;
+    font-weight: 300;
+    line-height: 11pt;
+  }
+  .pgroup ul {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 15pt 20pt;
+    margin-top: 13pt;
+  }
+  .pcard h3 {
+    margin-top: 6pt;
+    font-size: 9pt;
+    font-weight: 700;
+    line-height: 12pt;
+  }
+  .pcard p {
+    margin-top: 1.5pt;
+    font-size: 8pt;
+    font-weight: 300;
+    line-height: 11pt;
+  }
+  .cap {
+    position: absolute;
+    font-size: 6.5pt;
+    font-weight: 300;
+    line-height: 9pt;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---- cover and back ---- */
+  .cover {
+    background: var(--blush);
+  }
+  /* "PORTFOLIO": Futura PT Book 30 pt, baseline 287.8, 184.2 pt wide, centred.
+     Jost 400 sets the word 154.1 pt wide, so 8 gaps of 3.76 pt add the rest.
+     Name: Futura PT Light 20 pt, baseline 326.5, 184.3 pt wide; in Jost 300
+     the letters take 5.08 pt tracking and the word gap 4.16 pt more. */
+  .cover__text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    text-align: center;
+    font-family: var(--font-display);
+  }
+  .cover__word {
+    /* Jost's baseline sits L/2 + 0.3475 em below the line top: 18 + 10.43. */
+    margin-top: 259.37pt;
+    font-size: 30pt;
+    font-weight: 400;
+    line-height: 36pt;
+    letter-spacing: 3.76pt;
+    text-transform: uppercase;
+    padding-left: 3.76pt;
+  }
+  .cover__name {
+    /* Line top 326.5 - (12 + 6.95), less the word's line bottom at 295.37. */
+    margin-top: 12.18pt;
+    font-size: 20pt;
+    font-weight: 300;
+    line-height: 24pt;
+    letter-spacing: 5.08pt;
+    word-spacing: 4.16pt;
+    padding-left: 5.08pt;
+  }
+  /* Mark: circle 407.9 to 428.7 (r 10.4 pt, 0.827 of the component's
+     viewBox), centred on the frame line; strokes 0.25 pt. */
+  .cover :global(.cover__mark),
+  .cover :global(.back__mark) {
+    position: absolute;
+    width: 26.97pt;
+    height: 29.29pt;
+    stroke-width: 0.302;
+  }
+  .cover :global(.cover__mark) {
+    left: 407.48pt;
+    top: 557.58pt;
+  }
+  /* Back cover mark: circle 408.0 to 428.8, top 561.4. */
+  .cover :global(.back__mark) {
+    left: 407.58pt;
+    top: 560.98pt;
+  }
+  .art .sun {
+    stroke-width: 1;
+  }
+  .art .sun--set {
+    stroke-dasharray: 0 3.085;
+    stroke-linecap: round;
+  }
+
+  /* ---- resume (spread 2, right page) ---- */
+  .rs-head {
+    position: absolute;
+    left: 42.5pt;
+    top: 41pt; /* name baseline 64.1 */
+  }
+  .rs-head h1 {
+    font-size: 24pt;
+    font-weight: 300;
+    line-height: 29pt;
+  }
+  /* Mark circle at x 54.0, y 78.5, 25.1 pt across (scale 1). Contact lines
+     at x 96.9, first baseline 87.5, 12 pt apart. */
+  .rs-head__row {
+    display: flex;
+    align-items: flex-start;
+    margin: 8pt 0 0 11pt;
+    font-size: 10pt;
+    font-weight: 300;
+    line-height: 12pt;
+  }
+  .resume :global(.rs-mark) {
+    width: 32.6pt;
+    height: 35.4pt;
+    margin-top: 0;
+    stroke-width: 0.25;
+    flex: none;
+  }
+  .rs-head__row ul {
+    margin-left: 10.8pt;
+    margin-top: -0.1pt;
+  }
+  /* Two columns at x 275.2 and 519.3, three rows whose heads align across
+     both (tops 51.5, 223.3, 400.8 in 2024). Years take a 63 pt column. */
+  .rs-grid {
+    position: absolute;
+    left: 275.2pt;
+    top: 51.5pt;
+    width: calc(799.4pt - 275.2pt);
+    display: grid;
+    grid-template-columns: 220.1pt 1fr;
+    column-gap: 24pt;
+    row-gap: var(--rs-row-gap);
+    align-items: start;
+  }
+  .rs-grid h2 {
+    font-size: 14pt;
+    font-weight: 500;
+    line-height: 17pt;
+    margin-bottom: 7.9pt;
+  }
+  .rs-grid h3 {
+    font-size: 10pt;
+    font-weight: 500;
+    line-height: 12pt;
+  }
+  .rs-years {
+    font-size: 10pt;
+    font-weight: 200;
+    line-height: 12pt;
+  }
+  .rs-sub {
+    font-size: 8pt;
+    font-weight: 200;
+    line-height: 10pt;
+  }
+  .rs-entry {
+    display: grid;
+    grid-template-columns: 63pt 1fr;
+    margin-bottom: var(--rs-entry-mb); /* 4.6 gives the 2024 pitch of 28.1 */
+  }
+  .rs-entry .rs-sub:first-of-type {
+    margin-top: 1pt;
+  }
+  .rs-entry--edu {
+    margin-bottom: var(--rs-edu-mb);
+  }
+  .rs-entry--edu .rs-sub {
+    line-height: var(--rs-edu-lh);
+  }
+  .rs-entry--edu .rs-sub:first-of-type {
+    margin-top: -1.5pt;
+  }
+  .rs-ref {
+    margin-bottom: var(--rs-ref-mb);
+  }
+  .rs-ref .rs-sub:first-of-type {
+    margin-top: 1.4pt;
+  }
+  .rs-skills {
+    margin-top: -4.6pt;
+  }
+  .rs-skills div {
+    display: grid;
+    grid-template-columns: 87.1pt 1fr;
+    font-size: 8pt;
+    line-height: var(--rs-skill-lh);
+  }
+  .rs-skills dt {
+    font-weight: 400;
+  }
+  .rs-skills dd {
+    font-weight: 200;
+  }
+
+  /* ---- contents (spread 3, right page) ---- */
+  .toc {
+    position: absolute;
+    left: 85.3pt;
+    top: 74.75pt; /* CONTENTS baseline 109.5 */
+    width: var(--toc-w);
+  }
+  .toc__title {
+    padding-left: 8.2pt; /* text at x 93.5, rule from 87.3 */
+    font-size: 36pt;
+    line-height: 42pt;
+  }
+  .toc :global(.rule) {
+    margin-top: 0.25pt; /* rule at y 118 */
+  }
+  .toc__body--2 {
+    columns: 2;
+    column-gap: 20pt;
+    width: calc(799.4pt - 20pt - 85.3pt);
+  }
+  /* Section block indented 42.5 pt (rule from 129.8); head baseline 157.4,
+     rule 167.2, first project baseline 187.3, rows 22 pt apart. */
+  .toc__sec {
+    margin-left: 42.5pt;
+    break-inside: avoid;
+  }
+  .toc__sec + .toc__sec {
+    margin-top: -1.7pt;
+  }
+  .toc__sec:first-child {
+    margin-top: 11.7pt;
+  }
+  .toc__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0 8.4pt 0 7.1pt;
+    font-size: 28pt;
+    font-weight: 400;
+    line-height: 32pt;
+  }
+  .toc__sec :global(.rule) {
+    margin-top: 3.5pt;
+  }
+  .toc__no {
+    font-family: var(--font-text);
+    font-size: 12pt;
+    font-weight: 100;
+  }
+  /* A short line box so the number, aligned on the head's baseline, does not
+     make the head taller and push its rule down. */
+  .toc__head .toc__no {
+    line-height: 12pt;
+  }
+  .toc ol {
+    margin-top: 3.8pt;
+  }
+  /* Names end at x 476.2, numbers at 518.7 (right-aligned). */
+  .toc li {
+    display: grid;
+    grid-template-columns: 1fr 42.5pt;
+    padding-right: 8.4pt;
+    font-size: 12pt;
+    font-weight: 300;
+    line-height: 22pt;
+    text-align: right;
+  }
+
+  /* ---- section openers (spreads 4, 10, 17) ---- */
+  .opener {
+    position: absolute;
+    left: 76.8pt; /* dot from 76.8, title at 85, baseline 112.5, rule at 121.9 */
+    top: 77.75pt;
+  }
+  .opener__title {
+    padding-left: 8.2pt;
+    font-size: 36pt;
+    line-height: 42pt;
+  }
+  .opener :global(.rule) {
+    margin-top: 1.15pt;
+  }
+  .strips {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 83.8pt;
+    padding: 0 40pt;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16pt var(--sg);
+  }
+  .strips li {
+    width: var(--sw);
+  }
+  .strips img {
+    width: var(--sw);
+    height: var(--sh);
+    max-width: none;
+    object-fit: cover;
+  }
+  /* Labels: 16 pt, baseline 508.3 (9.6 pt below the strips). */
+  /* A label may use half the gutter on each side before it wraps, since the
+     local Futura Condensed sets wider than the 2024 FuturaPT. */
+  .strips p {
+    margin: 9.6pt calc(var(--sg) / -2 + 1pt) 0;
+    font-size: var(--sl);
+    line-height: calc(var(--sl) * 1.19);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* ---- project text: positioned here, set by ProjectText ---- */
+  .ptext {
+    position: absolute;
+  }
+</style>

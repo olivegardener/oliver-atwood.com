@@ -1,0 +1,91 @@
+# Figures for /work/hotspot-stoplight/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+- slug: hotspot-stoplight
+  name: map-san-jose
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 5
+  clip: [883, 43, 1641, 553]
+- slug: hotspot-stoplight
+  name: suitability-index
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 5
+  clip: [469, 182, 699, 413]
+  max: 1400
+# Tall strips for the project card. The card alternates between three maps of
+# the San José metropolitan area, all cut to the same band (Heredia and the
+# San José core, full height of the map frame). Source: pages 41 to 43 of
+# HotspotStoplight_2025.indd (Hotspot Stoplight Resources/Presentations/Working),
+# exported from InDesign on 2026-12-25 at 360 ppi with two layers hidden: ANNO
+# (titles, text boxes, legends) and Roads (roads and place names, which the
+# narrow band would slice). The pages stack 9600 x 5400 px layer images from
+# Hotspot Stoplight Resources/Maps; the document was closed without saving.
+#   strip           p. 41, "Stoplight for Urban Development" (red to green)
+#   strip-hybrid    p. 42, "Hybrid Suitability/Risk Index Map" (red and purple ramps)
+#   strip-clusters  p. 43, "Project Suitability Clusters" (ramped cluster indices)
+- slug: hotspot-stoplight
+  name: strip
+  file: one/hotspot-stoplight/indd-pages/noroads_41.png
+  crop: [0.39444, 0.15525, 0.55451, 0.94444]
+  max: 1800
+- slug: hotspot-stoplight
+  name: strip-hybrid
+  file: one/hotspot-stoplight/indd-pages/noroads_42.png
+  crop: [0.39444, 0.15525, 0.55451, 0.94444]
+  max: 1800
+- slug: hotspot-stoplight
+  name: strip-clusters
+  file: one/hotspot-stoplight/indd-pages/noroads_43.png
+  crop: [0.39444, 0.15525, 0.55451, 0.94444]
+  max: 1800
+# Figures added 2026-12-20 from the project's repositories.
+# Stoplight composite for the San José metropolitan area, 2050.
+- slug: hotspot-stoplight
+  name: stoplight-2050
+  file: one/hotspot-stoplight/stoplight-2050-check.png
+# Climate risk index diagram.
+- slug: hotspot-stoplight
+  name: climate-risk-diagram
+  file: one/hotspot-stoplight/climate-risk-diagram.png
+# Charts screenshotted from the project's methods page, opened locally.
+- slug: hotspot-stoplight
+  name: heat-ensemble
+  file: one/hotspot-stoplight/heat-ensemble-chart.png
+  crop: [0.0023, 0.0034, 0.9977, 0.9966]   # drops the hairline frame around the chart
+- slug: hotspot-stoplight
+  name: composite-stability
+  file: one/hotspot-stoplight/composite-stability-chart.png
+  crop: [0.0034, 0.0064, 0.9966, 0.9936]   # drops the hairline frame around the chart
+# Figures of the 2022 three-city mapping (Honiara, Lilongwe and Morondava),
+# formerly the separate page /work/hotspot-cities-mapping/. Moved here on
+# 2026-12-25 when that project was folded into this one: same sources, crops
+# and names as in its manifest, with only `slug:` changed. Its
+# card strip was not carried over.
+- slug: hotspot-stoplight
+  name: ecosystem-diagram
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 6
+  clip: [460, 172, 722, 409]
+# From the original file. In the 2024 portfolio: spread 6, clip [942, 43, 1325, 204].
+- slug: hotspot-stoplight
+  name: map-global
+  file: "WorkSample/Hotspot Mapping/Hotspot_Intro.png"
+  crop: [0.0008, 0.004, 0.9983, 0.998]
+# From the original file. In the 2024 portfolio: spread 6, clip [884, 217, 1384, 553].
+- slug: hotspot-stoplight
+  name: map-honiara
+  file: "Website/HotspotCities/07Honiara_City_ClimateBioUrban_Reduced.jpg"
+  crop: [0.0, 0.1436, 0.8507, 1.0]
+# From the original file. In the 2024 portfolio: spread 6, clip [1396, 41, 1642, 205].
+- slug: hotspot-stoplight
+  name: map-honiara-region
+  file: "WorkSample/Hotspot Mapping/Honiara_Island_Anno.jpg"
+  crop: [0.04, 0.1685, 0.695, 0.9378]
+# From the original file. In the 2024 portfolio: spread 6, clip [1396, 217, 1642, 380].
+- slug: hotspot-stoplight
+  name: map-city-recommendations
+  file: "WorkSample/Hotspot Mapping/Interventions_Honiara.jpg"
+  crop: [0.0414, 0.1789, 0.6957, 0.9429]
+# From the original file. In the 2024 portfolio: spread 6, clip [1396, 392, 1643, 554].
+- slug: hotspot-stoplight
+  name: map-city-green-infrastructure
+  file: "WorkSample/Hotspot Mapping/Interventions_HoniaraCity.jpg"
+  crop: [0.0407, 0.1739, 0.695, 0.9378]

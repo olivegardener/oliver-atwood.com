@@ -1,0 +1,40 @@
+# Figures for /work/site-screening-models/: screenshots of webmaps committed to the
+# solar and streets repositories, opened locally with the basemap tiles
+# swapped for Esri grey or dark canvas because the original CARTO tiles now need a key.
+- slug: site-screening-models
+  name: solar-rooftops
+  file: one/site-screening-models/solar-rooftops.png
+  crop: [0, 0, 1, 0.97]
+  max: 2400
+- slug: site-screening-models
+  name: cool-corridors
+  file: one/site-screening-models/cool-corridors.png
+  crop: [0, 0, 1, 0.975]   # drops the map's attribution line, which names the original tiles; the caption credits the basemap shown
+  max: 2400
+- slug: site-screening-models
+  name: cool-corridors-brooklyn
+  file: one/site-screening-models/cool-corridors-brooklyn.png
+  crop: [0, 0, 1, 0.975]   # drops the map's attribution line, which names the original tiles; the caption credits the basemap shown
+  max: 2400
+- slug: site-screening-models
+  name: cool-pavement-east-harlem
+  file: one/site-screening-models/cool-pavement-east-harlem.png
+  crop: [0, 0, 1, 0.975]   # drops the map's attribution line, which names the original tiles; the caption credits the basemap shown
+  max: 2400
+- slug: site-screening-models
+  name: solar-dark
+  file: one/site-screening-models/solar-dark.png
+  crop: [0, 0, 1, 0.975]   # drops the map's attribution line, which names the original tiles; the caption credits the basemap shown
+  max: 2400
+# Replaces the earlier strip (a slice of solar-rooftops.png).
+# Source: streets repo (ONE-Analysis/streets) output/CoolCorridors_webmap.html, the citywide
+# Cool Corridors folium/Leaflet map, recovered from git commit 5d85ae2 (it was deleted in 95182f0).
+# Opened locally in Chromium 2026-12-25 at 1400x1000, device scale 2, centre 40.825,-73.91, zoom 14 (lower Bronx),
+# with the CARTO tiles (now API-key only) replaced by Esri World Light Gray Base tiles, as for the figures above;
+# legend and zoom/attribution controls hidden, data layers unchanged. Esri attribution is carried by the figure captions on the project page.
+# Crop is full height of the screenshot less the bottom 1.5% (a cut place-name label), at card aspect 0.3606.
+- slug: site-screening-models
+  name: strip
+  file: one/site-screening-models/cool-corridors-lower-bronx.png
+  crop: [0.3254, 0, 0.5791, 0.985]
+  max: 1800

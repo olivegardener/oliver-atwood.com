@@ -1,0 +1,26 @@
+---
+// Shell for the print documents. `size` sets the sheet and @page dimensions.
+import '../styles/print.css';
+
+interface Props {
+  title: string;
+  size: 'letter' | 'a4-landscape';
+}
+const { title, size } = Astro.props;
+const dims = { letter: ['612pt', '792pt'], 'a4-landscape': ['841.89pt', '595.28pt'] }[size];
+const pageCss = `@page{size:${dims[0]} ${dims[1]};margin:0}:root{--sheet-w:${dims[0]};--sheet-h:${dims[1]}}`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <style set:html={pageCss}></style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

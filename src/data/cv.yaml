@@ -1,0 +1,306 @@
+# Curriculum vitae data: the About page, the CV and the resume are built from this file.
+
+education:
+  - institution: University of Pennsylvania
+    years: 2019 – 2024
+    lines:
+      - Master of Landscape Architecture and Regional Planning
+      - Master of Urban Spatial Analytics
+      - Certificate in Urban Resilience
+    resume_lines:
+      - Master of Landscape Architecture
+      - Master of Urban Spatial Analytics
+      - Certificate in Urban Resilience
+  - institution: University of Virginia
+    years: 2011 – 2015
+    lines:
+      - Bachelor of Architectural Studies
+      - Minor in Global Sustainability
+
+experience:
+  - org: One Architecture & Urbanism
+    years: since 2022
+    roles:
+      - title: Senior Geospatial Analyst
+        subtitle: Lead AI Strategist
+        years: since 2026
+      - title: Landscape Designer & Geospatial Analyst
+        years: 2022 – 2025
+  - org: James Corner Field Operations
+    years: "2022"
+    roles:
+      - title: Extern
+  - org: Mark English Architects
+    years: 2018 – 2019
+    roles:
+      - title: Junior Designer
+  - org: Sutro Architects
+    years: 2017 – 2018
+    roles:
+      - title: Junior Designer
+  - org: Rammed Earth Works
+    years: 2016 – 2018
+    roles:
+      - title: Designer + Builder
+  - org: Conscious Impact NGO
+    years: 2016 – 2017
+    roles:
+      - title: Resident Architect + Builder
+
+practice:
+  - title: ONE-map
+    years: 2026 – present
+    text: Reproducible, agent-driven mapping engine and web studio for the firm’s analysis maps.
+    project: one-map
+  - title: BCA Tool
+    years: "2026"
+    text: Webmap comparing flooding and building damage under flood protection designs in the Bronx.
+    project: bca-tool
+  - title: NYCHA Climate Risk
+    years: "2026"
+    text: Climate risk index, webmap and reports for all 335 New York City Housing Authority developments.
+  - title: School Open Space
+    years: "2026"
+    text: Webmap of open space per student at New York City schools, with Open Streets screening.
+    project: school-open-space
+  - title: Depave
+    years: 2026 – present
+    text: Mapping of removable pavement in New York City, Amsterdam and pilot cities, adapted from DepaveLA.
+    project: depave
+  - title: Site Screening Models
+    years: "2025"
+    text: Index models ranking New York City sites and streets by climate hazard, vulnerability and opportunity.
+    project: site-screening-models
+  - title: Neighborhood Data Studies
+    years: 2025 – 2026
+    text: Planning analyses of 311, capital projects, census and zoning data for New York City neighborhoods.
+
+research:
+  - title: The Refugia Project
+    years: since 2024
+    text: Integrated global mapping of long-term human habitability in a changing climate.
+    leads: Matthijs Bouw, Richard Weller, Julian Bolleter
+    project: refugia
+  - title: UN-Habitat Hotspot Stoplight Project
+    years: since 2022
+    text: >-
+      Integrated mapping of projected climate risk, biodiversity loss, and urban
+      expansion of three cities in developing nations.
+    leads: Andrew Rudd, Matthijs Bouw, Richard Weller
+    project: hotspot-stoplight
+  - title: BrownfieldCarbon
+    years: "2021"
+    text: >-
+      Cataloguing of over 130,000 brownfield sites in the continental United
+      States pursuant to their transformation.
+    leads: Nicholas Pevzner
+  - title: Accelerating Renewables
+    years: "2020"
+    text: Socio-spatial mapping of New York State energy transition.
+    leads: Nicholas Pevzner, Daniel Aldana-Cohen
+  - title: The World Park Project
+    years: "2020"
+    text: >-
+      Conceptual mapping of a continuous landscape of restored habitat and
+      trails connecting protected areas across the world.
+    leads: Richard Weller
+    project: world-park-project
+
+academic:
+  - title: Beyond the Boiler
+    years: Spring 2023
+    subtitle: Exploring a Diversified Biomass Campus
+    text: >-
+      Design and prototyping of an educational board game about sustainable
+      forest management in the Sierra Mountains.
+    project: beyond-the-boiler
+  - title: Meebewegen Natuur
+    years: Fall 2022
+    subtitle: Rewilding the Netherlands
+    text: >-
+      Design for a phased, toolkit-based approach to loosening the Netherlands’
+      control over water and nature.
+    project: meebewegen-natuur
+  - title: Who Makes the City
+    years: Spring 2022
+    subtitle: An Anti-Displacement Framework
+    text: >-
+      Design of a neighborhood-scale community development nonprofit model and
+      series of policy changes to boost economic development, affordable
+      housing, and resilience infrastructure in SW Philadelphia.
+    project: who-makes-the-city
+  - title: Taking Root
+    years: Spring 2021
+    subtitle: Catalyzing Generational Stewardship
+    text: >-
+      Design of a resilience hub, educational campus, and series of youth
+      engagement programs in a Philadelphia neighborhood adjacent to a
+      recently-closed oil refinery.
+    project: taking-root
+
+built:
+  - title: Accessory Dwelling Unit
+    years: "2019"
+    lines: ["Los Altos, California"]
+    project: accessory-dwelling-unit
+  - title: Migrant Agricultural Workers Memorial
+    years: "2019"
+    lines: ["Rammed earth construction", "Costa Mesa, California"]
+    project: migrant-worker-memorial
+  - title: Women’s Microfinance Cooperative
+    years: "2017"
+    lines: ["Rammed earth construction", "Nawalpur, Nepal"]
+    project: womens-microfinance-co-op
+  - title: Siddhartha Primary School Rebuild
+    years: "2016"
+    lines: ["Compressed stabilized earth blocks", "Nawalpur, Nepal"]
+
+publications:
+  - title: "To the Ends of the Earth: A Grand Tour for the 21st Century"
+    authors: Richard Weller. Editor and illustrator, Oliver Atwood
+    publisher: Published by Birkhäuser, 2024
+    project: to-the-ends-of-the-earth
+  - title: "Cities and Nature: Planning for the Future"
+    authors: Andrew Rudd et al.
+    publisher: Published by UN-Habitat, 2022
+    url: https://www.urbanagendaplatform.org/resources/cities-and-nature-planning-future
+  - title: Carbon Finance for Forest Resilience in California
+    authors: Micah Elias et al. Illustrations, Oliver Atwood
+    publisher: Frontiers in Forests and Global Change, 2025
+    url: https://www.frontiersin.org/journals/forests-and-global-change/articles/10.3389/ffgc.2024.1507554/full
+
+teaching:
+  - title: "Resilience Studio, Water as Leverage: Miami"
+    years: "2026"
+    lines: ["University of Pennsylvania School of Design", "Co-Instructor with Prof. Matthijs Bouw", "Far-future resilience planning strategy for Miami"]
+  - title: "Resilience Studio, Swords to Plowshares"
+    years: "2025"
+    lines: ["University of Pennsylvania School of Design", "Co-Instructor with Prof. Matthijs Bouw", "Transformation of military bases in the Great Lakes region"]
+  - title: Urban Resilience Studio
+    years: Fall 2024
+    lines: ["University of Pennsylvania School of Design", "Prof. Matthijs Bouw", "GIS Instructor"]
+  - title: Urban Ecology
+    years: Fall 2023
+    lines: ["University of Pennsylvania School of Design", "Prof. Nicholas Pevzner", "Teaching Assistant"]
+  - title: Urban Resilience Studio
+    years: Fall 2021, 2023
+    lines: ["University of Pennsylvania School of Design", "Prof. Matthijs Bouw", "Teaching Assistant"]
+  - title: "Media II: Digital Media"
+    years: Summer 2021
+    lines: ["University of Pennsylvania School of Design", "Prof. Keith VanDerSys", "Teaching Assistant"]
+  - title: "Landscape Theory II: Culture of Nature"
+    years: Spring 2021
+    lines: ["University of Pennsylvania School of Design", "Prof. Richard Weller", "Teaching Assistant"]
+
+awards:
+  - title: Faculty Medal in Regional Planning
+    years: "2024"
+    lines: ["University of Pennsylvania"]
+  - title: Student Honor Award, Communications
+    years: "2024"
+    lines: ["American Society of Landscape Architects", "Forest Futures: A Collaborative Game for Forest Health"]
+    project: beyond-the-boiler
+
+volunteering:
+  - title: Clark Park Maintenance
+    years: since 2020
+    text: >-
+      Volunteer work coordinator and maintenance committee chair for Friends of
+      Clark Park in West Philadelphia.
+    project: clark-park-board
+
+skills:
+  - area: Geospatial Analysis
+    tools: Python // GEE // ArcGIS // R
+  - area: Spatial Modeling
+    tools: Random Forest // CLUE-S // Gi*
+  - area: Remote Sensing
+    tools: Landsat // NAIP // Lidar
+  - area: Climate + Flood Data
+    tools: CMIP6 // ERA5 // FEMA // NPCC
+  - area: Web Mapping
+    tools: MapLibre // Leaflet // FastAPI
+  - area: Applied AI
+    tools: Claude Code // Agent Workflows
+  - area: 3D Modeling
+    tools: Rhino // Sketchup
+  - area: Technical Drafting
+    tools: AutoCAD // Vectorworks
+  - area: 2D Visualization
+    tools: Adobe Suite // Sketching // Midjourney
+  - area: Making
+    tools: Lasercutting // Routing // Woodworking
+  - area: Construction
+    tools: Casting // Rammed Earth
+
+resume:
+  experience:
+    - title: One Architecture & Urbanism
+      years: Since 2026
+      lines: [Senior Geospatial Analyst, Lead AI Strategist]
+    - title: One Architecture & Urbanism
+      years: 2022 – 2025
+      lines: [Landscape Designer & Geospatial Analyst]
+    - title: James Corner Field Operations
+      years: "2022"
+      lines: [Winter Extern]
+    - title: Mark English Architects
+      years: 2018 – 2019
+      lines: [Junior Designer]
+    - title: Rammed Earth Works
+      years: 2016 – 2018
+      lines: [Designer + Builder]
+    - title: Conscious Impact NGO
+      years: 2016 – 2017
+      lines: [Resident Architect + Builder]
+  left_middle:
+    title: Publications & Recognition
+    items:
+      - title: To the Ends of the Earth
+        lines: ["Richard Weller. Editor and illustrator, Oliver Atwood", "Birkhäuser, 2024"]
+      - title: "Cities and Nature: Planning for the Future"
+        lines: ["Andrew Rudd et al.", "UN-Habitat, 2022"]
+      - title: Faculty Medal in Regional Planning
+        lines: ["University of Pennsylvania, 2024"]
+      - title: Student Honor Award, Communications
+        lines: ["American Society of Landscape Architects, 2024"]
+      - title: Venice Biennale, Hotspot Cities
+        lines: ["Installation on the global biodiversity crisis, 2021"]
+  right_middle:
+    title: Research Experience
+    items:
+      - title: The Refugia Project
+        years: Since 2024
+        text: Global mapping of long-term human habitability in a changing climate.
+      - title: Hotspot Stoplight Project
+        years: Since 2022
+        text: Integrated modeling and mapping of projected climate risk, land cover change, and biodiversity loss.
+      - title: To the Ends of the Earth
+        years: 2021 – 2023
+        text: A Field Guide to the Monuments of the Anthropocene. Research and creation of 133 maps and drawings.
+      - title: World Park Project
+        years: "2020"
+        text: Mapping of conceptual landscape of restored habitat along three trails, connecting protected areas globally.
+  skills:
+    - {area: Geospatial Analysis, tools: Python // GEE // ArcGIS // R}
+    - {area: Spatial Modeling, tools: Random Forest // CLUE-S // Gi*}
+    - {area: Remote Sensing, tools: Landsat // NAIP // Lidar}
+    - {area: Web Mapping, tools: MapLibre // Leaflet // FastAPI}
+    - {area: Applied AI, tools: Claude Code // Agent Workflows}
+    - {area: 3D + Drafting, tools: Rhino // AutoCAD // Vectorworks}
+    - {area: 2D Visualization, tools: Adobe Suite // Midjourney}
+    - {area: Making, tools: Lasercutting // Woodworking}
+    - {area: Construction, tools: Casting // Rammed Earth}
+  teaching:
+    - title: Resilience Studio
+      years: 2025 – 2026
+      text: University of Pennsylvania, Co-Instructor
+    - title: Urban Resilience Studio
+      years: 2021 + 2023
+      text: University of Pennsylvania, Teaching Assistant
+    - title: Urban Ecology
+      years: "2023"
+      text: University of Pennsylvania, Teaching Assistant
+    - title: Media II + Landscape Theory II
+      years: "2021"
+      text: University of Pennsylvania, Teaching Assistant

@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionOpener from '../components/SectionOpener.astro';
+import { site, href, projectsBySection } from '../lib/data';
+
+const sections = await projectsBySection();
+---
+
+<Base>
+  {/* The page's heading for screen readers and search engines. The header
+      already shows the name, and the introduction below opens with it. */}
+  <h1 class="visually-hidden">{site.name}: {site.web_descriptors.join(', ')}</h1>
+
+  <section class="intro wrap" aria-label="Introduction">
+    <div class="intro__bio prose">
+      <p class="deck">{site.bio[0]}</p>
+      <p><a href={href('/about/')}>About and curriculum vitae</a></p>
+    </div>
+    <ul class="contents" aria-label="Documents and profiles">
+      {
+        site.documents.map((d: any) => (
+          <li>
+            <a href={href(d.file)}>
+              <span>{d.label}</span>
+              <span class="thin">PDF</span>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href={site.links.linkedin} rel="me noopener"><span>LinkedIn</span><span class="thin">in/oliveratwood</span></a>
+      </li>
+      <li>
+        <a href={site.links.github} rel="me noopener"><span>GitHub</span><span class="thin">olivegardener</span></a>
+      </li>
+      <li>
+        <a href={site.links.github_one} rel="noopener"><span>GitHub</span><span class="thin">ONE-Analysis</span></a>
+      </li>
+    </ul>
+  </section>
+
+  {sections.map((s: any) => <SectionOpener {...s} />)}
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 7vw, 6rem);
+    align-items: start;
+    padding-block: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 3vw, 2.5rem);
+  }
+  .intro__bio {
+    max-width: 38rem;
+  }
+  .intro__bio .deck {
+    font-weight: 400;
+    font-size: clamp(1.05rem, 0.95rem + 0.55vw, 1.3rem);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .intro__bio p + p {
+    margin-top: 1.25rem;
+    font-size: var(--step--1);
+    font-weight: 300;
+  }
+  .contents li {
+    border-bottom: 1px solid var(--hair);
+  }
+  .contents li:first-child {
+    border-top: 1px solid var(--hair);
+  }
+  .contents a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.7rem 0.1rem;
+    font-weight: 300;
+    text-decoration: none;
+  }
+  .contents a .thin {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .contents a:hover span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,66 @@
+# Figures for /work/world-park-project/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+# From the original file. In the 2024 portfolio: spread 9, clip [371, 197, 769, 409].
+- slug: world-park-project
+  name: map-trails
+  pdf: "WorkSample/WPP/Pages-from-WorldParkReport-3.pdf"
+  page: 1
+  clip: [609.7, 153.0, 1118.3, 423.8]
+- slug: world-park-project
+  name: website-frame
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 9
+  clip: [885, 41, 1641, 553]
+# Card frames (649x1800, aspect 128:355). The first is the resting image.
+# Strip: website map of AUS-ROC trail Frame 120 around Thessaloniki, northern Greece. Browser screenshot of theworldpark.com taken 2021-11-01. Pixel crop x 1290-1939, y 320-2120 of 3584x2240.
+- slug: world-park-project
+  name: strip
+  file: "WorkSample/WPP/WPP_Frame120.png"
+  crop: [0.35993, 0.14286, 0.54102, 0.94643]
+  max: 1800
+# Strip: PAT-ASKA trail map from the World Park Report (p. 8 of the full report PDF), Pacific coast of Central America and northern South America (hotspot zones in yellow, trail in red; no place label falls in the crop). Report downloaded 2026-12-26 from theworldpark.com/static/pdf/WorldParkReport.pdf (the first public report PDF; copied unchanged to WorkSample/WPP/WorldParkReport.pdf). Clip is 162.25 x 450 pt inside the map panel.
+- slug: world-park-project
+  name: strip-pat-aska
+  pdf: "WorkSample/WPP/WorldParkReport.pdf"
+  page: 8
+  clip: [497.0, 80.0, 659.25, 530.0]
+  max: 1800
+  trim: false
+# Strip: website map of AUS-ROC trail Frame 129 around Florence, Italy (labels Florence, Bologna, Pisa visible). Browser screenshot of theworldpark.com taken 2021-11-01. Pixel crop x 1314-1963, y 320-2120 of 3584x2240.
+- slug: world-park-project
+  name: strip-florence
+  file: "WorkSample/WPP/WPP_Frame_129.png"
+  crop: [0.36663, 0.14286, 0.54771, 0.94643]
+  max: 1800
+# Strip: TUR-IBIA trail map from the World Park Report (p. 10), the loop of the trail through central and southern Africa. Report as above. Clip is 162.25 x 450 pt inside the map panel.
+- slug: world-park-project
+  name: strip-tur-ibia
+  pdf: "WorkSample/WPP/WorldParkReport.pdf"
+  page: 10
+  clip: [403.0, 80.0, 565.25, 530.0]
+  max: 1800
+  trim: false
+# Strip: website map of AUS-ROC trail Frame 98 around Rasht, Iran (label Rasht, Caspian coast). Browser screenshot of theworldpark.com taken 2021-11-01 (file "Screen Shot 2021-11-01 at 9.40.37 PM.png"). Pixel crop x 1040-1689, y 320-2120 of 3584x2240.
+- slug: world-park-project
+  name: strip-rasht
+  file: "WorkSample/WPP/Screen Shot 2021-11-01 at 9.40.37 PM.png"
+  crop: [0.29018, 0.14286, 0.47126, 0.94643]
+  max: 1800
+# Strip: AUS-ROC trail map from the World Park Report (p. 9), the western end of the trail through Spain and Morocco, with the label TARFAYA MOROCCO whole in the crop. Report as above. Clip is 162.25 x 450 pt inside the map panel.
+- slug: world-park-project
+  name: strip-aus-roc
+  pdf: "WorkSample/WPP/WorldParkReport.pdf"
+  page: 9
+  clip: [39.6, 0.0, 201.75, 450.0]
+  max: 1800
+  trim: false
+# Strip: "How it works" spread of the report (original how-wrks.pdf, 1152x576 pt), middle of the map: the
+# new trail (red) with its campsites (red squares), the hatched restoration areas and the protected areas
+# (yellow), as named in the spread's legend. Recut 2026-12-26: the first crop took the nested-circle
+# diagram at the right edge, whose outer circles and labels cannot both fit a card this narrow.
+- slug: world-park-project
+  name: strip-how-it-works
+  pdf: "WorkSample/WPP/how-wrks.pdf"
+  page: 1
+  clip: [560.0, 0.0, 767.55, 576.0]
+  max: 1800
+  trim: false

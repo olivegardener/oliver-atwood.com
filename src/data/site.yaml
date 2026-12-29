@@ -1,0 +1,70 @@
+# Site-wide text and links.
+
+name: Oliver Atwood
+# Title line in the CV document: the full job title.
+descriptors:
+  - Senior Geospatial Analyst
+  - Landscape Designer
+# Title line on the website (browser tab, home page heading, About page).
+web_descriptors:
+  - Geospatial Analyst
+  - Landscape Designer
+tagline: >-
+  Oliver Atwood is a geospatial analyst, landscape designer and researcher
+  working on climate risk, biodiversity and land cover change.
+email: hello@oliver-atwood.com
+url: https://oliver-atwood.com
+location: Philadelphia, PA
+
+links:
+  linkedin: https://www.linkedin.com/in/oliveratwood/
+  github: https://github.com/olivegardener
+  github_one: https://github.com/ONE-Analysis
+
+documents:
+  - id: portfolio
+    label: Portfolio
+    file: /files/OliverAtwood_Portfolio.pdf
+  - id: resume
+    label: Resume
+    file: /files/OliverAtwood_Resume.pdf
+  - id: cv
+    label: Curriculum Vitae
+    file: /files/OliverAtwood_CV.pdf
+
+bio:
+  - >-
+    Oliver Atwood is a geospatial analyst, landscape designer, and researcher
+    whose work focuses on the interaction of the built and natural environments
+    at a variety of scales. He is passionate about using a data-informed
+    approach to building resilience through deployment of nature-based design
+    projects.
+  - >-
+    He is Senior Geospatial Analyst and Lead AI Strategist at One
+    Architecture & Urbanism. His research focuses on scenario-based modeling
+    and mapping of biodiversity loss, climate risk, and land cover change.
+    Prior to graduate school he practiced architecture in San Francisco and
+    worked on the design and construction of rammed earth buildings and art
+    installations in Nepal and California.
+  - >-
+    Oliver holds master’s degrees in Landscape Architecture & Regional Planning
+    and Urban Spatial Analytics from the University of Pennsylvania and a
+    bachelor’s degree in Architectural Studies from the University of Virginia.
+
+sections:
+  - id: practice
+    title: Practice
+    years: 2025 – present
+    blurb: Geospatial analysis and applied AI at One Architecture & Urbanism.
+  - id: research
+    title: Research
+    years: 2020 – present
+    blurb: Analyzing far-future habitability, mapping biodiversity loss, climate risk, and land cover change, illustrating a book about the Anthropocene, and planetary trail systems research.
+  - id: academic
+    title: Academic Work
+    years: 2021 – 2023
+    blurb: Studio projects at the University of Pennsylvania.
+  - id: built
+    title: Built Work
+    years: 2017 – present
+    blurb: Rammed earth construction in Nepal and California, accessory dwelling unit design and documentation, and volunteer park stewardship.

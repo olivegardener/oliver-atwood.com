@@ -1,0 +1,85 @@
+# Figures for /work/meebewegen-natuur/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+- slug: meebewegen-natuur
+  name: toolkit-diagram
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 11
+  clip: [353, 84, 772, 511]
+- slug: meebewegen-natuur
+  name: strategy-map
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 11
+  clip: [883, 43, 1642, 554]
+  max: 3000
+# From the original file. In the 2024 portfolio: spread 12, clip [41, 58, 800, 125].
+- slug: meebewegen-natuur
+  name: indicator-bars
+  pdf: "WorkSample/701/Meebewegen Natuur Final.pdf"
+  page: 1
+  clip: [40.6, 150.1, 678.9, 206.6]
+- slug: meebewegen-natuur
+  name: transition-graph
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 12
+  clip: [41, 135, 801, 554]
+# From the original file. In the 2024 portfolio: spread 12, clip [883, 41, 1642, 147].
+- slug: meebewegen-natuur
+  name: pattern-dots
+  file: "WorkSample/701/Title Slide.jpg"
+  crop: [0.0557, 0.5926, 0.9429, 0.8135]
+# Kept as the portfolio clip: it embeds this collage at higher resolution than the studio deck does.
+- slug: meebewegen-natuur
+  name: boardwalk-collage
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 12
+  clip: [884.5, 166, 1642, 554]
+# From the original file. In the 2024 portfolio: spread 11, clip [883, 43, 1642, 554].
+- slug: meebewegen-natuur
+  name: strip
+  file: "WorkSample/701/FocusArea_100k_ALL-03.jpg"
+  crop: [0.3621, 0.118, 0.5079, 0.8528]
+  max: 4000
+# Card frames (aspect 128:355). The first is the resting image, defined above as strip.
+# Strip: render of the hub interior, a glasshouse roof over brick arches with a figure on a sandy floor. Cut from the full-height centre of Hub.jpg.
+- slug: meebewegen-natuur
+  name: strip-hub
+  file: "WorkSample/701/Hub.jpg"
+  crop: [0.38334, 0.0, 0.61666, 1.0]
+  max: 1800
+# The three focus-area plans below (5100x2869 px each, drawn on one base) are cut with the resting strip's
+# crop box, at the owner's request of 2026-12-26, so the card shows one place through its layers.
+# Strip: focus-area plan, the agro-ecology and habitat layers in green and yellow. Same crop box as the resting strip, so the maps register.
+- slug: meebewegen-natuur
+  name: strip-ageco
+  file: "WorkSample/701/FocusArea_100k_AgEco-03.jpg"
+  crop: [0.3621, 0.118, 0.5079, 0.8528]
+  max: 4000
+# Strip: focus-area plan, roads and rail in red with the rivers in blue. Same crop box as the resting strip, so the maps register.
+- slug: meebewegen-natuur
+  name: strip-mobility
+  file: "WorkSample/701/FocusArea_100k_Mobility-03.jpg"
+  crop: [0.3621, 0.118, 0.5079, 0.8528]
+  max: 4000
+# Strip: focus-area plan, dikes, ring dikes and water towns in blue. Same crop box as the resting strip, so the maps register.
+- slug: meebewegen-natuur
+  name: strip-dikes
+  file: "WorkSample/701/FocusArea_100k_Urban-03.jpg"
+  crop: [0.3621, 0.118, 0.5079, 0.8528]
+  max: 4000
+# Strip: collage of a wetland with a white dome, reeds and a swallow on a yellow ground. Cut from drone man.png, inside the collage so no white page shows.
+- slug: meebewegen-natuur
+  name: strip-boardwalk
+  file: "WorkSample/701/drone man.png"
+  crop: [0.42546, 0.14, 0.57454, 0.875]
+  max: 1800
+# Strip: render of a willow tree and curved path in front of a brick building under a glasshouse roof. Cut from Terp.jpg, full height.
+- slug: meebewegen-natuur
+  name: strip-terp
+  file: "WorkSample/701/Terp.jpg"
+  crop: [0.43334, 0.0, 0.66666, 1.0]
+  max: 1800
+# Strip: render of a marsh and lake with a red kayak and a white boardwalk. Cut from view 1_Summer.png, below the white margin at its top.
+- slug: meebewegen-natuur
+  name: strip-wetland
+  file: "WorkSample/701/view 1_Summer.png"
+  crop: [0.41076, 0.12, 0.58924, 1.0]
+  max: 1800

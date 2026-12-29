@@ -1,0 +1,7 @@
+# Figures for /work/clark-park-board/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+- {slug: clark-park-board, name: autumn-park, pdf: OA_Portfolio_24_Spreads.pdf, page: 19, clip: [1295, 41, 1641, 143]}
+# From the original file. In the 2024 portfolio: spread 19, clip [884.6, 170, 1267, 553].
+- {slug: clark-park-board, name: service-sundays-flyer, file: "WorkSample/FOCP/ClarkPark_ServiceDay_Aug2023.png", crop: [0.0021, 0.0007, 0.9993, 0.9986]}
+- {slug: clark-park-board, name: volunteers, pdf: OA_Portfolio_24_Spreads.pdf, page: 19, clip: [1295, 169, 1642, 554]}
+# Strip: the spread-17 strip is only 191 px wide, so use a tall band of the original flyer photo (the volunteer with the wheelbarrow).
+- {slug: clark-park-board, name: strip, file: WorkSample/FOCP/ClarkPark_ServiceDay_Aug2023.png, crop: [0.6, 0, 0.96, 1], max: 1800}

@@ -1,0 +1,136 @@
+---
+// Hairline frame from the portfolio spreads. One corner is left open: the two
+// lines that would meet there stop short and end in small dots.
+interface Props {
+  open?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  class?: string;
+}
+const { open = 'bottom-right', class: cls } = Astro.props;
+---
+
+<div class:list={['frame', `frame--${open}`, cls]}>
+  <span class="frame__dot frame__dot--h" aria-hidden="true"></span>
+  <span class="frame__dot frame__dot--v" aria-hidden="true"></span>
+  <slot />
+</div>
+
+<style>
+  .frame {
+    position: relative;
+    padding: clamp(1.75rem, 3.2vw, 2.75rem);
+  }
+  /* The two sides away from the open corner are plain borders. The two that
+     run into it are drawn as lines that stop a notch short of the corner:
+     ::before is the horizontal one, ::after the vertical one. */
+  .frame::before,
+  .frame::after {
+    content: '';
+    position: absolute;
+    background: var(--hair);
+  }
+  .frame::before {
+    height: 1px;
+  }
+  .frame::after {
+    width: 1px;
+  }
+  .frame__dot {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-faint);
+    background: var(--paper);
+    z-index: 1;
+  }
+
+  /* Which sides are whole */
+  .frame--top-left,
+  .frame--top-right {
+    border-bottom: 1px solid var(--hair);
+  }
+  .frame--bottom-left,
+  .frame--bottom-right {
+    border-top: 1px solid var(--hair);
+  }
+  .frame--top-left,
+  .frame--bottom-left {
+    border-right: 1px solid var(--hair);
+  }
+  .frame--top-right,
+  .frame--bottom-right {
+    border-left: 1px solid var(--hair);
+  }
+
+  /* Horizontal line and its dot: on the open corner's edge, short on its side */
+  .frame--top-left::before,
+  .frame--top-right::before {
+    top: 0;
+  }
+  .frame--bottom-left::before,
+  .frame--bottom-right::before {
+    bottom: 0;
+  }
+  .frame--top-left::before,
+  .frame--bottom-left::before {
+    left: var(--notch);
+    right: 0;
+  }
+  .frame--top-right::before,
+  .frame--bottom-right::before {
+    left: 0;
+    right: var(--notch);
+  }
+  .frame--top-left .frame__dot--h,
+  .frame--top-right .frame__dot--h {
+    top: -2px;
+  }
+  .frame--bottom-left .frame__dot--h,
+  .frame--bottom-right .frame__dot--h {
+    bottom: -2px;
+  }
+  .frame--top-left .frame__dot--h,
+  .frame--bottom-left .frame__dot--h {
+    left: calc(var(--notch) - 2px);
+  }
+  .frame--top-right .frame__dot--h,
+  .frame--bottom-right .frame__dot--h {
+    right: calc(var(--notch) - 2px);
+  }
+
+  /* Vertical line and its dot */
+  .frame--top-left::after,
+  .frame--bottom-left::after {
+    left: 0;
+  }
+  .frame--top-right::after,
+  .frame--bottom-right::after {
+    right: 0;
+  }
+  .frame--top-left::after,
+  .frame--top-right::after {
+    top: var(--notch);
+    bottom: 0;
+  }
+  .frame--bottom-left::after,
+  .frame--bottom-right::after {
+    top: 0;
+    bottom: var(--notch);
+  }
+  .frame--top-left .frame__dot--v,
+  .frame--bottom-left .frame__dot--v {
+    left: -2px;
+  }
+  .frame--top-right .frame__dot--v,
+  .frame--bottom-right .frame__dot--v {
+    right: -2px;
+  }
+  .frame--top-left .frame__dot--v,
+  .frame--top-right .frame__dot--v {
+    top: calc(var(--notch) - 2px);
+  }
+  .frame--bottom-left .frame__dot--v,
+  .frame--bottom-right .frame__dot--v {
+    bottom: calc(var(--notch) - 2px);
+  }
+</style>

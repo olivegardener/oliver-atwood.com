@@ -1,0 +1,72 @@
+# Figures for /work/to-the-ends-of-the-earth/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+# From the original file. In the 2024 portfolio: spread 7, clip [420, 127, 757, 511].
+- slug: to-the-ends-of-the-earth
+  name: book-cover
+  file: "WorkSample/Grand Tour/IRL_Book.jpg"
+  crop: [0.0019, 0.0686, 0.999, 0.9186]
+# From the original file. In the 2024 portfolio: spread 7, clip [841, 0, 1659, 595].
+- slug: to-the-ends-of-the-earth
+  name: map-places
+  file: "WorkSample/Grand Tour/Intro Map.jpg"
+  crop: [0.0371, 0.0021, 0.9686, 1.0]
+- slug: to-the-ends-of-the-earth
+  name: chapter-panels
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 8
+  clip: [41, 41, 1642, 554]
+# Card animation, redone 2026-12-25 from the full-size book files. All frames come out 649x1800.
+# Source: the book working files, Grand Tour/FinalBook/Exports/<chapter folder>/<name>-01.tif (4800x4800 px CMYK, Jun-Aug 2023;
+# the folder that also holds the 2023 "To-the-Ends-of-the-Earth_OA_2.pdf" layout, the latest version found), copied unchanged to
+# WorkSample/Grand Tour/book/ in the source folder. Hyperobjects pages are 6899x9260.
+# Frame 1 / resting strip. Deepwater Horizon Oil Spill, Ruins chapter (book p. 250-251). Recut 2026-12-26 to the
+# framing of the 2024 strip, which the owner preferred to the wider crop tried on 2026-12-25
+# ([0.365, 0.29, 0.58125, 0.89]). The old strip was matched
+# against this file (correlation 0.99) and the box widened by 3 px a side to the card's proportions. The crop is
+# 557 x 1546 px in the 4800 px drawing and is not enlarged, so this frame is smaller than the other seven (649 x 1800).
+- slug: to-the-ends-of-the-earth
+  name: strip
+  file: "WorkSample/Grand Tour/book/DeepwaterHorizon-01.tif"
+  crop: [0.441875, 0.339167, 0.557917, 0.661250]   # px x 2121-2678, y 1628-3174
+  max: 1800
+# The Anthropocene, Hyperobjects chapter (book p. 42): strata with a red line. Full height, x centred-left.
+- slug: to-the-ends-of-the-earth
+  name: strip-anthropocene
+  file: "WorkSample/Grand Tour/book/Anthropocene-01.tif"
+  crop: [0.250036, 0.000000, 0.734019, 1.000000]   # px x 1725-5064, y 0-9260
+  max: 1800
+# Ogallala Aquifer, Paradises chapter (book p. 54-55). Crop avoids the 'South' and 'do' map labels at the edges.
+- slug: to-the-ends-of-the-earth
+  name: strip-ogallala
+  file: "WorkSample/Grand Tour/book/Ogallala-01.tif"
+  crop: [0.280000, 0.090000, 0.582917, 0.930000]   # px x 1344-2798, y 432-4464
+  max: 1800
+# Pruitt-Igoe, Utopias chapter (book p. 106-107). Full height.
+- slug: to-the-ends-of-the-earth
+  name: strip-pruitt-igoe
+  file: "WorkSample/Grand Tour/book/PruittIgoe-01.tif"
+  crop: [0.150000, 0.000000, 0.510625, 1.000000]   # px x 720-2451, y 0-4800
+  max: 1800
+# Tree Planting Drones, Machines chapter (book p. 172-173). Full height.
+- slug: to-the-ends-of-the-earth
+  name: strip-tree-drone
+  file: "WorkSample/Grand Tour/book/TreePlantingDrone-01.tif"
+  crop: [0.250000, 0.000000, 0.610625, 1.000000]   # px x 1200-2931, y 0-4800
+  max: 1800
+# Runit Dome, Monsters chapter (book p. 198-199). Full height.
+- slug: to-the-ends-of-the-earth
+  name: strip-runit-dome
+  file: "WorkSample/Grand Tour/book/RunitDome-01.tif"
+  crop: [0.330000, 0.000000, 0.690625, 1.000000]   # px x 1584-3315, y 0-4800
+  max: 1800
+# Super-Kamiokande Neutrino Detector, Instruments chapter (book p. 276-277). Full height.
+- slug: to-the-ends-of-the-earth
+  name: strip-super-k
+  file: "WorkSample/Grand Tour/book/SuperKamiokande-01.tif"
+  crop: [0.050000, 0.000000, 0.410625, 1.000000]   # px x 240-1971, y 0-4800
+  max: 1800
+# MOSE Floodgates, Venice, Ruins chapter (book p. 254-255). Full height.
+- slug: to-the-ends-of-the-earth
+  name: strip-venice
+  file: "WorkSample/Grand Tour/book/MOSEFLoodgatesVenice-01.tif"
+  crop: [0.090000, 0.000000, 0.450625, 1.000000]   # px x 432-2163, y 0-4800
+  max: 1800

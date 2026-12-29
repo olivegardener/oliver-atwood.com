@@ -1,0 +1,104 @@
+# Figures for /work/beyond-the-boiler/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+- slug: beyond-the-boiler
+  name: program-panels
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 13
+  clip: [345, 84, 801, 512]
+# From the original file. In the 2024 portfolio: spread 13, clip [883, 43, 1133, 291].
+- slug: beyond-the-boiler
+  name: campus-interior-bar
+  file: "WorkSample/702/Brewery_View.png"
+  crop: [0.4371, 0.0013, 1.0, 1.0]
+# Kept as the portfolio clip: the slide deck original is the same vector drawing with slightly different colours.
+- slug: beyond-the-boiler
+  name: campus-flow-diagram
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 13
+  clip: [1146, 41, 1642, 292]
+# From the original file. In the 2024 portfolio: spread 13, clip [883, 304, 1133, 554].
+- slug: beyond-the-boiler
+  name: campus-interior-timber
+  file: "WorkSample/702/Pool_View.png"
+  crop: [0.5393, 0.1371, 0.9457, 0.8591]
+# From the original file. In the 2024 portfolio: spread 13, clip [1146, 304, 1642, 554].
+- slug: beyond-the-boiler
+  name: campus-axon
+  file: "WorkSample/702/Axon.jpg"
+  crop: [0.1129, 0.1764, 0.8693, 0.8502]
+# From the original file. In the 2024 portfolio: spread 14, clip [41, 46, 560, 533].
+- slug: beyond-the-boiler
+  name: mobile-camp-axon
+  file: "WorkSample/702/MobileUnitAxon_Forest.jpg"
+  crop: [0.2, 0.0, 0.8, 1.0]
+# Rebuilt from the two original collages, each cropped to the circle it was
+# shown through on spread 14 of the 2024 portfolio (clip [586, 67, 800, 529]).
+# The portfolio had both collages squeezed 1.7% narrower. Here they keep their
+# true proportions, centred on the same point, so each circle shows about 1.6%
+# less of the collage's width than the published one.
+- slug: beyond-the-boiler
+  name: volunteer-circles
+  max: 3600
+  compose:
+    size: [212.6, 462.05]
+    panels:
+      - file: "WorkSample/702/Burn-Day-1-wPolaroid.png"
+        crop: [0.2213, 0.0, 0.7838, 1.0]
+        box: [0, 0, 212.6, 212.6]
+        mask: ellipse
+      - file: "WorkSample/702/Burn-Day-2.png"
+        crop: [0.1888, 0.2555, 0.6075, 1.0]
+        box: [0, 249.45, 212.6, 462.05]
+        mask: ellipse
+- slug: beyond-the-boiler
+  name: board-game-table
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 14
+  clip: [883, 42, 1396, 554]
+- slug: beyond-the-boiler
+  name: board-game-cards
+  pdf: OA_Portfolio_24_Spreads.pdf
+  page: 14
+  clip: [1416, 42, 1642, 554]
+# From the original file. In the 2024 portfolio: spread 13, clip [345, 84, 489, 511].
+- slug: beyond-the-boiler
+  name: strip
+  file: "WorkSample/702/Makerspace_View.png"
+  crop: [0.1514, 0.1574, 0.3028, 0.9264]   # right edge pulled in past a dark line in the render
+  max: 2214
+# Card frames (aspect 128:355). The first is the resting image, defined above as strip.
+# Strip: collage of a pile burn with pitchforks and logs in a thinned forest. Cut from Burn-Day-1-wPolaroid.png, full height.
+- slug: beyond-the-boiler
+  name: strip-burn-day
+  file: "WorkSample/702/Burn-Day-1-wPolaroid.png"
+  crop: [0.36059, 0.0, 0.56341, 1.0]
+  max: 1800
+# Strip: render of the campus boiler stack with visitors, seen from the bar. Cut from Brewery_View.png, full height.
+- slug: beyond-the-boiler
+  name: strip-brewery
+  file: "WorkSample/702/Brewery_View.png"
+  crop: [0.3165, 0.0, 0.5193, 1.0]
+  max: 1800
+# Strip: render of the steaming pool under a row of timber frames in a conifer forest. Cut from Pool_View.png, full height.
+- slug: beyond-the-boiler
+  name: strip-pool
+  file: "WorkSample/702/Pool_View.png"
+  crop: [0.16859, 0.0, 0.37141, 1.0]
+  max: 1800
+# Strip: axonometric of the biomass campus, with sheds in white and trees in green. Cut from Axon.jpg, full height.
+- slug: beyond-the-boiler
+  name: strip-campus-axon
+  file: "WorkSample/702/Axon.jpg"
+  crop: [0.36059, 0.0, 0.56341, 1.0]
+  max: 1800
+# Strip: render of the vista terrace looking over a conifer forest under a timber canopy. Cut from Vista_View.png, full height.
+- slug: beyond-the-boiler
+  name: strip-vista
+  file: "WorkSample/702/Vista_View.png"
+  crop: [0.39859, 0.0, 0.60141, 1.0]
+  max: 1800
+# Strip: collage of a crew member with a drip torch in smoky forest. Cut from Burn-Day-2.png, full height.
+- slug: beyond-the-boiler
+  name: strip-burn-ranger
+  file: "WorkSample/702/Burn-Day-2.png"
+  crop: [0.2246, 0.0, 0.4274, 1.0]
+  max: 1800

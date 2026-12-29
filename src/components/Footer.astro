@@ -1,0 +1,77 @@
+---
+// Closing line from the portfolio cover: a hairline broken by the mark, with
+// a dot on either side.
+import Mark from './Mark.astro';
+import { site, href } from '../lib/data';
+---
+
+<footer class="footer wrap">
+  <div class="footer__line" aria-hidden="true">
+    <span class="footer__rule footer__rule--l"></span>
+    <a href={href('/')} tabindex="-1"><Mark size={34} /></a>
+    <span class="footer__rule footer__rule--r"></span>
+  </div>
+  <ul class="footer__links">
+    <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+    <li><a href={site.links.linkedin} rel="me noopener">LinkedIn</a></li>
+    <li><a href={site.links.github} rel="me noopener">GitHub</a></li>
+    <li><a href={site.links.github_one} rel="noopener">ONE-Analysis</a></li>
+    {site.documents.map((d: any) => <li><a href={href(d.file)}>{d.label}</a></li>)}
+  </ul>
+</footer>
+
+<style>
+  .footer {
+    margin-top: clamp(4rem, 9vw, 7.5rem);
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .footer__line {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    color: var(--ink-soft);
+  }
+  .footer__line a {
+    display: block;
+    color: inherit;
+    transform: translateY(0.45rem);
+  }
+  .footer__rule {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    background: var(--hair);
+  }
+  .footer__rule::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-faint);
+    background: var(--paper);
+  }
+  .footer__rule--l::after {
+    right: -2px;
+  }
+  .footer__rule--r::after {
+    left: -2px;
+  }
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: 2rem;
+    font-size: var(--step--2);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .footer__links a {
+    text-decoration: none;
+  }
+  .footer__links a:hover {
+    text-decoration: underline;
+  }
+</style>

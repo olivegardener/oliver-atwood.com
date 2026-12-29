@@ -1,0 +1,48 @@
+# Figures for /work/bca-tool/: captures of the BCA Tool (the live app calls itself "FloodAdapt+ BCA Tool") at
+# https://one-bcatool.pages.dev/, taken 2026-12-25 in the app's light theme at
+# 1600 x 1000 CSS px (device scale 2). The CartoDB basemap tiles were blocked and
+# hidden because the tile service now returns an API-key watermark; every layer
+# shown is the app's own data. Scenario for all of them: 500-year storm, 2080s high
+# sea-level rise, SFINCS flood model, HAZUS-MH damages, surge + pluvial combined.
+# The bottom 1.5% is cropped from the full-window captures and the detail: it held
+# the attribution for the basemap that is not shown.
+- slug: bca-tool
+  name: seawall-fordham-landing
+  file: one/bca-tool/seawall-fordham-landing-500yr-2080s.png
+  crop: [0, 0, 1, 0.985]
+- slug: bca-tool
+  name: seawall-detail
+  file: one/bca-tool/seawall-fordham-landing-500yr-2080s-zoom.png
+  crop: [0.40, 0.05, 1, 0.985]
+- slug: bca-tool
+  name: no-protection
+  file: one/bca-tool/no-protection-500yr-2080s.png
+  crop: [0, 0, 1, 0.985]
+# Card strip and hover frames: the app's "No Protection" scenario at three storm and sea-level
+# combinations, in order of increasing flooding (100-year/present, 100-year/2080s,
+# 500-year/2080s). Captured 2026-12-25 at 1600 x 1000 CSS px (device scale 2),
+# light theme, basemap tiles blocked and hidden, Surge + Pluvial (Combined), SFINCS, HAZUS-MH.
+# One page session: page load view, one double-click on the map at (1100, 500), then a drag of
+# 600 CSS px to the left (zoom 17, centre near 40.868 N, 73.911 W), then the storm and climate
+# selects changed in turn with the map left untouched; the legend and scenario picker were hidden
+# by CSS. The crop shows the University Heights (Bronx) bank of
+# the Harlem River: the river on the left, the purple proposed-building polygons of the design
+# scenarios, the Metro-North tracks and the blocks behind them. The tool rescales its depth
+# colours for each scenario, so colours are not comparable between frames.
+- slug: bca-tool
+  name: strip-1
+  file: one/bca-tool/no-protection-bronx-bank-100yr_current.png
+  crop: [0.36875, 0.053, 0.57, 0.946]
+  max: 1800
+- slug: bca-tool
+  name: strip-2
+  file: one/bca-tool/no-protection-bronx-bank-100yr_2080_high.png
+  crop: [0.36875, 0.053, 0.57, 0.946]
+  max: 1800
+# (A 500-year, present-day frame was captured too, as no-protection-bronx-bank-500yr_current.png,
+# but left out of the card: in this crop it is nearly the same picture as the 100-year, 2080s frame.)
+- slug: bca-tool
+  name: strip
+  file: one/bca-tool/no-protection-bronx-bank-500yr_2080_high.png
+  crop: [0.36875, 0.053, 0.57, 0.946]
+  max: 1800

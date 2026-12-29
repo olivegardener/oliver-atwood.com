@@ -1,0 +1,113 @@
+---
+// Contents page, after the portfolio's: section titles in the portfolio cover's tracked caps over
+// a dotted rule, projects listed beneath with a thin number at the right.
+import Base from '../../layouts/Base.astro';
+import { href, projectsBySection } from '../../lib/data';
+
+const sections = await projectsBySection();
+---
+
+<Base title="Work" description="Projects by Oliver Atwood: practice at One Architecture & Urbanism, research, academic work and built work, 2017 to the present.">
+  <div class="wrap toc">
+    <h1 class="cond title">Work</h1>
+    <div class="rule"></div>
+    {
+      sections.map((s: any) => (
+        <section class="toc__section" aria-labelledby={`toc-${s.id}`}>
+          <header class="toc__head">
+            <h2 class="display toc__title" id={`toc-${s.id}`}>
+              <a href={href(`/#${s.id}`)}>{s.title}</a>
+            </h2>
+            <span class="thin toc__years">{s.years}</span>
+          </header>
+          <div class="rule"></div>
+          <ul>
+            {s.projects.map((p: any) => (
+              <li>
+                <a href={href(`/work/${p.id}/`)}>
+                  <span class="toc__name">{p.data.title}</span>
+                  <span class="toc__deck">{p.data.deck}</span>
+                  <span class="thin toc__year">{p.data.years}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .toc {
+    max-width: 62rem;
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+  .toc > .rule {
+    margin-top: 0.55rem;
+    max-width: 24rem;
+  }
+  .toc__section {
+    margin-top: clamp(2.5rem, 5vw, 3.75rem);
+    margin-left: clamp(0rem, 4vw, 3rem);
+  }
+  .toc__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  /* Section names are set like the name on the portfolio cover. */
+  .toc__title {
+    font-size: min(1.15rem, 4.4vw); /* keeps "Academic Work" and its years on one line on small phones */
+    line-height: 1.25;
+    margin-right: 0;
+  }
+  .toc__title a {
+    text-decoration: none;
+  }
+  .toc__years {
+    white-space: nowrap;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .toc__section .rule {
+    margin-top: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .toc li a {
+    display: grid;
+    grid-template-columns: minmax(11rem, 17rem) minmax(0, 1fr) auto;
+    gap: 0.25rem 1.5rem;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    text-decoration: none;
+    font-weight: 300;
+  }
+  .toc__name {
+    font-weight: 400;
+  }
+  .toc li a:hover .toc__name {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  .toc__deck {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .toc__year {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  @media (max-width: 700px) {
+    .toc li a {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .toc__deck {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

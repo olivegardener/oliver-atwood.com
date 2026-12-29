@@ -1,0 +1,16 @@
+# Figures for /work/accessory-dwelling-unit/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+# From the original file. In the 2024 portfolio: spread 19, clip [41, 172, 395, 301].
+- {slug: accessory-dwelling-unit, name: section-render, file: "WorkSample/ADU/Construction-9.tif", crop: [0.065, 0.6443, 0.4757, 0.94]}
+# From the original file. In the 2024 portfolio: spread 19, clip [41, 327, 395, 554].
+- {slug: accessory-dwelling-unit, name: floor-plan, file: "WorkSample/ADU/Construction-9.tif", crop: [0.065, 0.0457, 0.4757, 0.57]}
+# The 2024 portfolio showed the section detail and the building section as one
+# clip of this sheet (spread 19, clip [402, 37, 800, 553]). Split in two on
+# 2026-12-26 at the owner's request. Each crop leaves about 40 px of white
+# around the drawing's linework (sheet is 7200x3600); the split falls in the
+# white band between the detail's title and the section, at y = 2738 px.
+# Section detail 1/A5.2, pixel box x 225-2934, y 128-2738.
+- {slug: accessory-dwelling-unit, name: section-detail, file: "WorkSample/ADU/Construction-8.tif", crop: [0.03125, 0.03556, 0.4075, 0.76056]}
+# Building section 2/A4.2, pixel box x 290-3088, y 2738-3471. Wider than the
+# detail so the faint datum lines are not cut at either end.
+- {slug: accessory-dwelling-unit, name: building-section, file: "WorkSample/ADU/Construction-8.tif", crop: [0.04028, 0.76056, 0.42889, 0.96417]}
+- {slug: accessory-dwelling-unit, name: strip, pdf: OA_Portfolio_24_Spreads.pdf, page: 17, clip: [1276, 84, 1420, 483], max: 2400}

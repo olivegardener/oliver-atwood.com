@@ -1,0 +1,123 @@
+---
+// Text block of a portfolio project page: condensed-caps title, bold deck,
+// body, italic credit and team lines, then links. Sizes and gaps follow the
+// baselines on OA_Portfolio_24_Spreads.pdf spreads 5, 7 and 18; the same
+// numbers drive the height estimate in src/lib/print-layout.ts (RHYTHM), so
+// change both together. The caller positions the block and sets
+// --deck-w and --body-w.
+import { render } from 'astro:content';
+import type { Project } from '../../lib/data';
+import { shortUrl, sameAsUrl } from '../../lib/print-layout';
+
+interface Props {
+  project: Project;
+  /** Two text columns across the page (used when the text is too long for one). */
+  wide?: boolean;
+  /** One-page layout: team lines 10 pt apart instead of 12. */
+  compact?: boolean;
+}
+const { project, wide = false, compact = false } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const hasBody = Boolean(project.body?.trim());
+---
+
+<h1 class="ptitle">{d.title}</h1>
+<p class="deck">{d.deck}</p>
+{
+  hasBody && (
+    <div class:list={['body', { 'body--wide': wide }]}>
+      <Content />
+    </div>
+  )
+}
+{
+  (d.credit || d.team) && (
+    <div class:list={['credits', { 'credits--compact': compact }]}>
+      {d.credit && <p>{d.credit}</p>}
+      {d.team && <p>Team: {d.team}</p>}
+    </div>
+  )
+}
+{
+  d.links.length > 0 && (
+    <ul class="links">
+      {d.links.map((l) => (
+        <li>
+          {!sameAsUrl(l) && (
+            <>
+              {l.label}
+              <br />
+            </>
+          )}
+          <a href={l.url}>{shortUrl(l.url)}</a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  /* Title: condensed caps 36 pt on a 42 pt line; with the block's top set by
+     the caller the baseline falls 34.75 pt down (112.5 on spread pages). */
+  .ptitle {
+    font-family: var(--font-cond);
+    font-size: 36pt;
+    font-weight: 500;
+    line-height: 42pt;
+    text-transform: uppercase;
+  }
+  /* Deck: Montserrat Bold 14/16, first baseline 28.6 below the title's. */
+  .deck {
+    max-width: var(--deck-w);
+    margin-top: 8.33pt;
+    font-size: 14pt;
+    font-weight: 700;
+    line-height: 16pt;
+  }
+  /* Body: Montserrat 10/12, first baseline 34.2 below the deck's last;
+     paragraphs 8 pt apart. */
+  .body {
+    max-width: var(--body-w);
+    margin-top: 21.6pt;
+    font-size: 10pt;
+    line-height: 12pt;
+  }
+  .body :global(p + p) {
+    margin-top: 8pt;
+  }
+  .body :global(a) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.3pt;
+  }
+  .body--wide {
+    max-width: none;
+    columns: 2;
+    column-gap: 24pt;
+  }
+  /* Credit and team: Montserrat Italic 8/12, baseline 32.7 below the last
+     body line; 10 pt apart on the one-page layout. */
+  .credits {
+    max-width: var(--body-w);
+    margin-top: 21.4pt;
+    font-size: 8pt;
+    font-style: italic;
+    line-height: 12pt;
+  }
+  .credits--compact {
+    line-height: 10pt;
+  }
+  .credits p + p {
+    margin-top: 4pt;
+  }
+  .links {
+    max-width: var(--body-w);
+    margin-top: 8pt;
+    font-size: 7pt;
+    font-weight: 300;
+    line-height: 10pt;
+  }
+  .links li + li {
+    margin-top: 4pt;
+  }
+</style>

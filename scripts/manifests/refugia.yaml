@@ -1,0 +1,49 @@
+# Figures for /work/refugia/: screenshots of the live web map at
+# https://the-refugia-project.pages.dev, taken 2026-12-19 with Playwright
+# (1600x1000 viewport, deviceScaleFactor 2).
+- slug: refugia
+  name: map-habitability-2300-ssp585
+  file: one/refugia/map-habitability-2300-ssp585.png
+- slug: refugia
+  name: map-habitability-current
+  file: one/refugia/map-habitability-current.png
+  crop: [0.149, 0.284, 0.851, 0.767]
+- slug: refugia
+  name: map-human-risk-2300-ssp585
+  file: one/refugia/map-human-risk-2300-ssp585.png
+  crop: [0.149, 0.284, 0.851, 0.767]
+- slug: refugia
+  name: map-overlays-2300-ssp585
+  file: one/refugia/map-overlays-zoom-2300-ssp585.png
+- slug: refugia
+  name: methodology-wetbulb-2300
+  file: one/refugia/methodology-wetbulb-2300.png
+# Tall strip: western Europe and Africa from its west coast to the Rift on the zoomed 2300 SSP5-8.5
+# habitability map, UI hidden. Recut 2026-12-26 at the owner's request, further west and a little wider
+# (606x1680 px of the capture), so West Africa and the whole of western Europe are in.
+- slug: refugia
+  name: strip
+  file: one/refugia/strip-source-2300-ssp585-zoom.png
+  crop: [0.399, 0.035, 0.5883, 0.875]
+  max: 1800
+# Frames for the card's hover animation: the same view and crop as the strip
+# at each earlier time step the web map offers for the habitability index under
+# SSP5-8.5 (Current, 2100, 2200; the strip itself is 2300). Captured 2026-12-25
+# from the live web map (centre
+# [-868, 2432], zoom -1, UI hidden); its 2300 frame is pixel-identical to
+# strip-source-2300-ssp585-zoom.png. "Current" (about 2020) is shared by all pathways.
+- slug: refugia
+  name: strip-current
+  file: one/refugia/frames/habitability-ssp585-current.png
+  crop: [0.399, 0.035, 0.5883, 0.875]
+  max: 1800
+- slug: refugia
+  name: strip-2100
+  file: one/refugia/frames/habitability-ssp585-2100.png
+  crop: [0.399, 0.035, 0.5883, 0.875]
+  max: 1800
+- slug: refugia
+  name: strip-2200
+  file: one/refugia/frames/habitability-ssp585-2200.png
+  crop: [0.399, 0.035, 0.5883, 0.875]
+  max: 1800

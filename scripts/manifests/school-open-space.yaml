@@ -1,0 +1,17 @@
+# Figures for /work/school-open-space/: captures of the public webmap, 2026-12-20.
+- slug: school-open-space
+  name: citywide
+  file: one/school-open-space/live-full.png
+  crop: [0.21, 0, 1, 1]
+- slug: school-open-space
+  name: school-detail
+  file: one/school-open-space/sel0-z16.png
+- slug: school-open-space
+  name: walkshed-streets
+  file: one/school-open-space/sel1-z17.png
+  crop: [0.21, 0, 0.74, 1]
+- slug: school-open-space
+  name: strip
+  file: one/school-open-space/live-full.png
+  crop: [0.475, 0.126, 0.625, 0.73]
+  max: 1800

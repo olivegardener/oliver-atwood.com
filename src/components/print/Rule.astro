@@ -1,0 +1,32 @@
+---
+// Hairline rule that starts in a small open dot, as under the titles on the
+// 2024 contents page and section openers: a 0.25 pt line and a dot of r 0.75 pt
+// with a 0.5 pt stroke (2 pt across), drawn as vectors. The line's centre sits
+// 1 pt below the top of the element.
+interface Props {
+  width: number; // pt, dot included
+  class?: string;
+}
+const { width, class: cls } = Astro.props;
+---
+
+<svg class:list={['rule', cls]} width={`${width}pt`} height="2pt" viewBox={`0 0 ${width} 2`} aria-hidden="true">
+  <circle cx="1" cy="1" r="0.75"></circle>
+  <line x1="2" y1="1" x2={width} y2="1"></line>
+</svg>
+
+<style>
+  .rule {
+    display: block;
+    overflow: visible;
+  }
+  circle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.5;
+  }
+  line {
+    stroke: var(--ink);
+    stroke-width: 0.25;
+  }
+</style>

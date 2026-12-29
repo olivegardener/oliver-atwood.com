@@ -1,0 +1,690 @@
+---
+// Section opener from the portfolio: the section title over a dotted rule on
+// the left, one tall image strip per project on the right. Every section uses
+// the same card size. The row of cards runs to the right edge of the screen
+// and scrolls sideways, with four and a half cards in view so the cut-off card
+// shows there is more. A small arrow at the edge of the row says the same and
+// moves the row along when clicked; it is shown only while there are more
+// cards in its direction.
+import { Image, getImage } from 'astro:assets';
+import { href, type Project } from '../lib/data';
+
+interface Props {
+  id: string;
+  title: string;
+  years: string;
+  blurb: string;
+  projects: Project[];
+  heading?: 'h2' | 'h3';
+}
+const { id, title, years, blurb, projects, heading: H = 'h2' } = Astro.props;
+
+const WIDTHS = [240, 400, 640];
+const SIZES = '(max-width: 560px) 38vw, (max-width: 760px) 27vw, (max-width: 1000px) 21vw, 240px';
+
+// A card may carry extra frames that play while it is hovered or focused. They
+// are written without a `src`, so nothing is downloaded until the first play.
+const cards = await Promise.all(
+  projects.map(async (p) => {
+    const frames = await Promise.all(
+      p.data.stripFrames.map(async (f) => {
+        const img = await getImage({ src: f.src, widths: WIDTHS });
+        return { src: img.src, srcset: img.srcSet.attribute, label: f.label ?? '' };
+      }),
+    );
+    const step = p.data.stripStepMs;
+    // When the first frame is the resting image, move on from it quickly so
+    // the card answers the pointer at once.
+    const first = frames.length && p.data.stripFrames[0].src.src === p.data.strip.src ? Math.min(step, 500) : step;
+    return { p, frames, step, hold: p.data.stripHoldMs ?? step, first };
+  }),
+);
+---
+
+<section class="opener" id={id} aria-labelledby={`${id}-title`}>
+  <div class="opener__in">
+    <div class="opener__head">
+      <H class="display opener__title" id={`${id}-title`}>{title}</H>
+      <div class="rule"></div>
+      <p class="meta opener__blurb">{blurb}</p>
+      <p class="small thin opener__years">{years}</p>
+    </div>
+    <div class="row">
+      <ul class="strips" aria-label={`${title} projects`}>
+      {
+        cards.map(({ p, frames, step, hold, first }) => (
+          <li>
+            <a
+              class="strip"
+              href={href(`/work/${p.id}/`)}
+              data-step={frames.length ? step : undefined}
+              data-hold={frames.length ? hold : undefined}
+              data-first={frames.length ? first : undefined}
+            >
+              <span class="strip__img">
+                <Image
+                  src={p.data.strip}
+                  alt=""
+                  widths={WIDTHS}
+                  sizes={SIZES}
+                  style={p.data.stripPosition ? `object-position:${p.data.stripPosition}` : undefined}
+                  loading="lazy"
+                />
+                {frames.length > 0 && (
+                  <span class="strip__frames">
+                    {frames.map((f) => (
+                      <img
+                        class="strip__frame"
+                        alt=""
+                        data-src={f.src}
+                        data-srcset={f.srcset}
+                        data-label={f.label}
+                        sizes={SIZES}
+                        decoding="async"
+                        style={p.data.stripPosition ? `object-position:${p.data.stripPosition}` : undefined}
+                      />
+                    ))}
+                  </span>
+                )}
+                {frames.some((f) => f.label) && <span class="strip__tag" aria-hidden="true" />}
+              </span>
+              <span class="cond label strip__label">{p.data.title}</span>
+            </a>
+          </li>
+        ))
+      }
+      </ul>
+      {
+        /* Pointer hints only: the cards are links, so the keyboard and
+           screen readers already reach every project without these. */
+        [
+          { dir: -1, cls: 'row__nav--prev', d: 'M17 10H3M8 5l-5 5 5 5' },
+          { dir: 1, cls: 'row__nav--next', d: 'M3 10h14M12 5l5 5-5 5' },
+        ].map((a) => (
+          <div class:list={['row__nav', a.cls]}>
+            <span class="arrow" data-dir={a.dir} aria-hidden="true" hidden>
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.1">
+                <path d={a.d} />
+              </svg>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  for (const row of document.querySelectorAll<HTMLElement>('.row')) {
+    const strips = row.querySelector<HTMLElement>('.strips');
+    if (!strips) continue;
+
+    // A card that is only partly in view does not scroll into view by itself
+    // when it takes keyboard focus, so bring it fully into the row.
+    strips.addEventListener('focusin', (e) => {
+      const link = e.target instanceof Element ? e.target.closest('.strip') : null;
+      if (link?.matches(':focus-visible')) link.parentElement?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+
+    // Arrows. They are drawn over the row but let the pointer through, so
+    // wheel and touch scrolling that starts on one behaves as it does
+    // anywhere else on the row. A click or tap on an arrow's spot is caught
+    // here, on its way to the card underneath.
+    const arrows = [...row.querySelectorAll<HTMLElement>('.arrow')];
+    const update = () => {
+      const max = strips.scrollWidth - strips.clientWidth;
+      // The row can scroll a little further than its last card (the space
+      // that keeps the card off the screen edge), so "more to the right"
+      // means the last card is not yet fully in view.
+      const last = strips.lastElementChild?.getBoundingClientRect().right ?? 0;
+      const atEnd = strips.scrollLeft >= max - 2 || last <= strips.getBoundingClientRect().right + 1;
+      for (const a of arrows) {
+        const off = a.dataset.dir === '1' ? atEnd : strips.scrollLeft <= 2;
+        if (off && a === stepped && !a.hasAttribute('data-off')) offAt = performance.now();
+        a.toggleAttribute('data-off', off);
+      }
+    };
+    // The arrow under a point, with its target padded out to 44 px.
+    const arrowAt = (x: number, y: number) =>
+      arrows.find((a) => {
+        const r = a.getBoundingClientRect();
+        const pad = Math.max(0, (44 - r.width) / 2);
+        return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+      });
+    let stepped: HTMLElement | undefined; // the arrow last used
+    let steppedAt = -1e9; // when it was used
+    let offAt = -1e9; // when it then went out of use
+    let target = 0; // where its click is sending the row
+    let moving = -1e9; // when that move began, cleared if the reader scrolls the row
+    // An arrow takes the click while it shows, and for a moment after it was
+    // last used and faded, so that a repeated click does not open the card.
+    const takes = (a: HTMLElement | undefined, now: number) =>
+      !!a && (!a.hasAttribute('data-off') || (a === stepped && now - Math.max(steppedAt, offAt) < 500));
+    const step = (a: HTMLElement, now: number) => {
+      // Move by the cards that are fully in view, so the cut-off one comes
+      // first, and stop at the start of a card. A click during the last move
+      // carries on from where that move was going.
+      const card = strips.querySelector('li')?.getBoundingClientRect().width ?? strips.clientWidth;
+      const pitch = card + (parseFloat(getComputedStyle(strips).columnGap) || 0);
+      const count = Math.max(1, Math.floor(strips.clientWidth / pitch));
+      const from = now - moving < 700 ? target : strips.scrollLeft;
+      const max = strips.scrollWidth - strips.clientWidth;
+      const to = Math.round((from + Number(a.dataset.dir) * count * pitch) / pitch) * pitch;
+      target = Math.min(max, Math.max(0, to));
+      stepped = a;
+      steppedAt = moving = now;
+      strips.scrollTo({ left: target, behavior: calm.matches ? 'auto' : 'smooth' });
+    };
+    // Once the reader moves the row, the next click starts from where it is.
+    for (const type of ['wheel', 'touchstart', 'keydown']) strips.addEventListener(type, () => (moving = -1e9), { passive: true });
+    row.addEventListener(
+      'click',
+      (e) => {
+        // Keyboard activation of a card (detail 0) and other buttons pass through.
+        if (e.button !== 0 || e.detail === 0) return;
+        const a = arrowAt(e.clientX, e.clientY);
+        if (!a || !takes(a, e.timeStamp)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (!a.hasAttribute('data-off')) step(a, e.timeStamp);
+      },
+      true,
+    );
+    row.addEventListener(
+      'auxclick',
+      (e) => {
+        // A middle click on an arrow does not open the card underneath.
+        if (e.button !== 1 || !takes(arrowAt(e.clientX, e.clientY), e.timeStamp)) return;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true,
+    );
+    row.addEventListener(
+      'mousedown',
+      (e) => {
+        // Keeps the card underneath from taking focus or starting a drag.
+        if (e.button <= 1 && takes(arrowAt(e.clientX, e.clientY), e.timeStamp)) e.preventDefault();
+      },
+      true,
+    );
+    // Mouse hover, since the arrows themselves never see the pointer.
+    const hover = (e: PointerEvent | null) => {
+      const hot = e && e.pointerType === 'mouse' ? arrowAt(e.clientX, e.clientY) : undefined;
+      for (const a of arrows) a.toggleAttribute('data-hot', a === hot && !a.hasAttribute('data-off'));
+      row.toggleAttribute('data-hot', !!hot && !hot.hasAttribute('data-off'));
+    };
+    row.addEventListener('pointermove', hover);
+    row.addEventListener('pointerleave', () => hover(null));
+
+    for (const a of arrows) a.hidden = false;
+    let queued = false;
+    strips.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          update();
+        });
+      },
+      { passive: true },
+    );
+    new ResizeObserver(update).observe(strips);
+    update();
+  }
+
+  // Cards with extra frames. The frames sit stacked over the resting image in
+  // order, inside one box, and every frame up to the current one is opaque: a
+  // step forward fades one image in over the last, and the loop restarting
+  // fades the top one out over the first (frames hidden between them are
+  // switched off without a fade so they never show through). Starting and
+  // stopping fade the whole box, so the resting image and the frames cross
+  // over cleanly even when a step is half done. A card that is picked up
+  // again while it is still fading out carries on from where it was.
+  const FADE = 400; // ms, matches the CSS transitions below
+  const canHover = window.matchMedia('(hover: hover)');
+
+  // Touch screens have no hover, so cards play while they are in view, one at
+  // a time. The first to play is the one nearest the middle of the screen
+  // among those at least three quarters visible; when it has run through its
+  // frames it hands over to the next such card, so each gets a turn. A card
+  // with keyboard focus keeps the turn for as long as it has the focus.
+  type Seen = {
+    el: HTMLElement;
+    ratio: number;
+    set: (on: boolean) => void;
+    load: () => Promise<unknown>;
+    loaded: () => boolean;
+  };
+  const inView: Seen[] = [];
+  let current: Seen | undefined;
+  let held: Seen | undefined; // the card with keyboard focus, if any
+  let picking = 0;
+  const eligible = () => inView.filter((c) => c.ratio >= 0.75);
+  const apply = () => inView.forEach((c) => c.set(c === current));
+  // A card given the turn has to fetch its frames before it can play. One
+  // that has not managed it after PATIENCE is set aside, so a download that
+  // never ends cannot keep every card in view still; it can play again once
+  // its frames do arrive.
+  const PATIENCE = 4000; // ms
+  const stalled = new Set<Seen>();
+  let patience = 0;
+  const usable = (c: Seen) => c.loaded() || !stalled.has(c);
+  const pick = () => {
+    picking = 0;
+    const open = eligible();
+    if (held && open.includes(held)) {
+      current = held;
+    } else if (!current || !open.includes(current) || !usable(current)) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      let least = Infinity;
+      current = undefined;
+      for (const c of open.filter(usable)) {
+        const r = c.el.getBoundingClientRect();
+        const d = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
+        if (d < least) [least, current] = [d, c];
+      }
+    }
+    apply();
+    window.clearTimeout(patience);
+    const c = current;
+    if (c && c !== held && !c.loaded() && !calm.matches) {
+      patience = window.setTimeout(() => {
+        if (current !== c || c.loaded()) return;
+        stalled.add(c);
+        pick();
+      }, PATIENCE);
+    }
+  };
+  // Called when a card's frames have arrived. If the card holding the turn
+  // is still waiting for its own, the one that is ready plays instead.
+  // If no card holds the turn (every card in view had been set aside), the
+  // choice is made again now that one can play.
+  const arrived = (c: Seen) => {
+    if (!eligible().includes(c)) return;
+    if (!current) return pick();
+    if (current === c || current === held || current.loaded()) return;
+    current = c;
+    pick();
+  };
+  // Called by the playing card at the end of its frames. Returns true if the
+  // turn went to another card. The turn only goes to a card whose frames have
+  // arrived, so nothing stops to wait for the network: if the next card has
+  // not been fetched yet it starts fetching and the caller plays one more
+  // round. A card still without its frames a round after it was asked for is
+  // passed over, so one stuck download cannot hold up the cards after it.
+  const asked = new Set<Seen>();
+  const passTurn = (from: Seen) => {
+    const open = eligible();
+    const i = open.indexOf(from);
+    if (from !== current || i < 0 || (held && open.includes(held))) return false;
+    for (let k = 1; k < open.length; k++) {
+      const next = open[(i + k) % open.length];
+      if (next.loaded()) {
+        current = next;
+        apply();
+        return true;
+      }
+      if (!asked.has(next)) {
+        asked.add(next);
+        void next.load();
+        return false;
+      }
+    }
+    return false;
+  };
+  const keep = (c: Seen, on: boolean) => {
+    if (on) held = c;
+    else if (held === c) held = undefined;
+    pick();
+  };
+  const queuePick = () => (picking ||= requestAnimationFrame(pick));
+  if (!canHover.matches) {
+    // Capture, because scrolling a row of cards does not bubble to the window.
+    window.addEventListener('scroll', queuePick, { passive: true, capture: true });
+    window.addEventListener('resize', queuePick, { passive: true });
+  }
+
+  for (const card of document.querySelectorAll<HTMLElement>('.strip[data-step]')) {
+    const frames = [...card.querySelectorAll<HTMLImageElement>('.strip__frame')];
+    const tag = card.querySelector<HTMLElement>('.strip__tag');
+    if (!frames.length) continue;
+    const step = Number(card.dataset.step);
+    const hold = Number(card.dataset.hold);
+    const first = Number(card.dataset.first);
+    const last = frames.length - 1;
+    let at = -1; // top frame showing; -1 means the stack is clear
+    let active = false;
+    let token = 0;
+    let timer = 0; // next step
+    let clearing = 0; // clears the stack once it has faded out
+    let naming = 0; // changes the label half way through a fade
+    let ready: Promise<unknown> | undefined;
+    let loaded = false;
+    let hovered = false;
+    let focused = false;
+    let chosen = false; // picked as the one in-view card to play (touch screens)
+
+    const load = () =>
+      (ready ??= Promise.all(
+        frames.map((img) => {
+          img.srcset = img.dataset.srcset ?? '';
+          img.src = img.dataset.src ?? '';
+          return img.decode().catch(() => {});
+        }),
+      ).then(() => {
+        loaded = true;
+        if (seen) arrived(seen);
+      }));
+    const name = (n: number) => tag && (tag.textContent = frames[n].dataset.label ?? '');
+    // `cut` switches every frame without a fade (used while the box is clear).
+    const show = (n: number, cut = false) => {
+      frames.forEach((f, k) => {
+        f.classList.toggle('is-cut', cut || (n < at && k > n && k < at));
+        f.classList.toggle('is-on', k <= n);
+      });
+      at = n;
+    };
+    const wait = () => (at === last ? hold : step);
+    let seen: Seen | undefined; // set on touch screens, where cards take turns
+    const tick = () => {
+      const next = (at + 1) % frames.length;
+      if (next === 0 && seen && chosen && !focused && passTurn(seen)) return;
+      show(next);
+      window.clearTimeout(naming);
+      naming = window.setTimeout(name, FADE / 2, next);
+      timer = window.setTimeout(tick, wait());
+    };
+    const start = async () => {
+      if (active || calm.matches) return;
+      active = true;
+      const mine = ++token;
+      await load();
+      if (!active || mine !== token) return;
+      window.clearTimeout(clearing);
+      if (at < 0) {
+        show(0, true);
+        name(0);
+        timer = window.setTimeout(tick, first);
+      } else {
+        timer = window.setTimeout(tick, wait());
+      }
+      card.classList.add('is-playing');
+    };
+    const stop = () => {
+      if (!active) return;
+      active = false;
+      token++;
+      window.clearTimeout(timer);
+      card.classList.remove('is-playing');
+      window.clearTimeout(clearing);
+      clearing = window.setTimeout(() => {
+        window.clearTimeout(naming);
+        show(-1, true);
+      }, FADE + 50);
+    };
+    // On touch screens a card plays only while it holds the turn; keyboard
+    // focus there works by taking the turn (see `keep`).
+    const sync = () => ((seen ? chosen : hovered || focused) ? start() : stop());
+
+    card.addEventListener('focus', () => {
+      focused = card.matches(':focus-visible');
+      if (seen && focused) keep(seen, true);
+      sync();
+    });
+    card.addEventListener('blur', () => {
+      focused = false;
+      if (seen) keep(seen, false);
+      sync();
+    });
+    if (canHover.matches) {
+      card.addEventListener('pointerenter', (e) => ((hovered = e.pointerType !== 'touch'), sync()));
+      card.addEventListener('pointerleave', () => ((hovered = false), sync()));
+    } else {
+      const el = card.querySelector<HTMLElement>('.strip__img') ?? card;
+      const entry: Seen = {
+        el,
+        ratio: 0,
+        set: (on) => on !== chosen && ((chosen = on), sync()),
+        load,
+        loaded: () => loaded,
+      };
+      seen = entry;
+      inView.push(entry);
+      new IntersectionObserver(
+        (entries) => ((entry.ratio = entries[entries.length - 1].intersectionRatio), queuePick()),
+        { threshold: [0, 0.25, 0.5, 0.75, 1] },
+      ).observe(el);
+    }
+  }
+</script>
+
+<style>
+  .opener {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  /* Lines up with .wrap on the left and has no right edge: the percentage
+     margin stands in for the centred page margin without using 100vw, which
+     would count the scrollbar. */
+  .opener__in {
+    display: grid;
+    grid-template-columns: clamp(14rem, 26vw, 21rem) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    margin-left: max(0px, calc((100% - var(--page-max)) / 2));
+    padding-left: var(--gutter);
+  }
+  /* Section names are set like the name on the portfolio cover: Jost caps, widely
+     tracked. Sized so the longest ("Academic Work") fits the column. */
+  .opener__title {
+    font-size: clamp(1.05rem, 0.62rem + 0.95vw, 1.5rem);
+    line-height: 1.25;
+    margin-right: 0;
+  }
+  .opener__head .rule {
+    margin-top: 0.7rem;
+  }
+  .opener__blurb {
+    margin-top: 1.1rem;
+    color: var(--ink-soft);
+  }
+  .opener__years {
+    margin-top: 0.35rem;
+    color: var(--ink-soft);
+  }
+  .row {
+    --visible: 4.5; /* cards in view before the row runs off the screen */
+    --gap: clamp(0.9rem, 1.9vw, 1.6rem);
+    /* One card: the row's width shared between the visible cards. The cap
+       only bites on screens much wider than they are tall, where a card
+       would otherwise be taller than the window. The percentage is of the
+       row's width wherever this is used (the cards and the arrow boxes). */
+    --card: min(calc((100% - var(--gap) * (var(--visible) - 0.5)) / var(--visible)), 30vh);
+    position: relative;
+    min-width: 0;
+  }
+  .strips {
+    display: flex;
+    gap: var(--gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hair) transparent;
+    /* Room for focus outlines inside the scroll box, cancelled outside it. */
+    padding: 4px 0 0.9rem 4px;
+    margin: -4px 0 0 -4px;
+    scroll-padding-inline: 4px var(--gutter);
+  }
+  .strips > li {
+    flex: 0 0 var(--card);
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-margin-block: 0.75rem; /* keeps the focus outline on screen */
+  }
+  /* Keeps the last card off the screen edge once the row is scrolled to its end. */
+  .strips::after {
+    content: '';
+    flex: 0 0 max(1px, calc(var(--gutter) - var(--gap)));
+  }
+  .strip {
+    display: block;
+    text-decoration: none;
+    text-align: center;
+  }
+  .strip__img {
+    position: relative;
+    display: block;
+    aspect-ratio: 128 / 355; /* portfolio strip proportion */
+    overflow: hidden;
+    background: var(--blush);
+  }
+  /* A hairline around every card, so drawings on a white ground read as the
+     same size as the photographs beside them. */
+  .strip__img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--hair);
+    pointer-events: none;
+  }
+  .strip__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  .strip:hover .strip__img img,
+  .strip:focus-visible .strip__img img {
+    transform: scale(1.035);
+  }
+  .strip__frames {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .strip.is-playing .strip__frames {
+    opacity: 1;
+  }
+  .strip__img img.strip__frame {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition:
+      opacity 0.4s ease,
+      transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  .strip__img img.strip__frame.is-on {
+    opacity: 1;
+  }
+  .strip__img img.strip__frame.is-cut {
+    transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  /* Says which frame is showing (a year, a map name) while the card plays. */
+  .strip__tag {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    max-width: 100%;
+    padding: 0.3rem 0.5rem 0.28rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-align: left;
+    text-wrap: balance;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .strip.is-playing .strip__tag {
+    opacity: 1;
+  }
+  .strip__label {
+    display: block;
+    margin-top: 0.85rem;
+    text-wrap: balance;
+  }
+  /* Arrow boxes: the size of one card image at each end of the row, so the
+     arrow sits at mid-height of the pictures. Neither the box nor the arrow
+     takes pointer events; the script reads clicks on the arrow's spot. */
+  .row__nav {
+    position: absolute;
+    top: 0;
+    width: var(--card);
+    aspect-ratio: 128 / 355;
+    display: grid;
+    align-items: center;
+    pointer-events: none;
+  }
+  .row__nav--prev {
+    left: 0;
+    justify-items: start;
+    padding-left: 0.6rem;
+  }
+  .row__nav--next {
+    right: 0;
+    justify-items: end;
+    padding-right: clamp(0.6rem, 1.6vw, 1.1rem);
+  }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1px solid var(--hair);
+    border-radius: 50%;
+    background: var(--paper);
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    color: var(--ink);
+    transition:
+      opacity 0.25s,
+      border-color 0.2s;
+  }
+  .arrow[hidden] {
+    display: none; /* until the script is running */
+  }
+  .arrow[data-off] {
+    opacity: 0;
+  }
+  .arrow[data-hot] {
+    border-color: var(--ink);
+  }
+  .row[data-hot] {
+    cursor: pointer; /* over the arrow where it lies between two cards */
+  }
+  @media print {
+    .row__nav {
+      display: none;
+    }
+  }
+  /* Narrower screens: heading above, the row of cards below it. */
+  @media (max-width: 1000px) {
+    .opener__in {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+    .opener__head {
+      max-width: 21rem;
+      padding-right: var(--gutter);
+    }
+  }
+  /* Four and a half cards would be too thin to read on small screens. */
+  @media (max-width: 760px) {
+    .row {
+      --visible: 3.5;
+    }
+  }
+  @media (max-width: 560px) {
+    .row {
+      --visible: 2.5;
+    }
+  }
+</style>

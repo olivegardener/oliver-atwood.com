@@ -1,0 +1,81 @@
+---
+// Light/dark switch. With no stored choice the page follows the system
+// setting (CSS color-scheme does that on its own). A click stores an override;
+// choosing the value the system already has removes the override again.
+---
+
+<button class="toggle" type="button" data-theme-toggle aria-label="Dark theme" aria-pressed="false" hidden>
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1"></circle>
+    <path d="M8 1.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor"></path>
+  </svg>
+</button>
+
+<style>
+  /* Hidden until the script runs: without JavaScript the button could do nothing. */
+  .toggle[hidden] {
+    display: none;
+  }
+  .toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: -0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 50%;
+  }
+  .toggle svg {
+    transition: transform 0.4s ease;
+  }
+  :global([data-theme='dark']) .toggle svg {
+    transform: rotate(180deg);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .toggle svg {
+      transform: rotate(180deg);
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const system = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    // Reflect the active theme on the button and in the browser chrome colour.
+    const sync = () => {
+      const active = root.dataset.theme || system();
+      document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+        b.hidden = false;
+        b.setAttribute('aria-pressed', String(active === 'dark'));
+      });
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        if (root.dataset.theme) m.media = m.dataset.scheme === root.dataset.theme ? 'all' : 'not all';
+        else m.media = `(prefers-color-scheme: ${m.dataset.scheme})`;
+      });
+    };
+    sync();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-theme-toggle]')) return;
+      const current = root.dataset.theme || system();
+      const next = current === 'dark' ? 'light' : 'dark';
+      try {
+        if (next === system()) {
+          delete root.dataset.theme;
+          localStorage.removeItem('theme');
+        } else {
+          root.dataset.theme = next;
+          localStorage.setItem('theme', next);
+        }
+      } catch {
+        root.dataset.theme = next;
+      }
+      sync();
+    });
+  })();
+</script>

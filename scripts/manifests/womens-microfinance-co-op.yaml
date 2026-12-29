@@ -1,0 +1,9 @@
+# Figures for /work/womens-microfinance-co-op/. Each entry is a crop of an original file unless a comment says why it is clipped from the 2024 portfolio PDF.
+# From the original file. In the 2024 portfolio: spread 18, clip [406, 42, 800, 256].
+- {slug: womens-microfinance-co-op, name: interior-wall, file: "WorkSample/CoOp/CI_April-May-2017_FullSize-144.jpeg", crop: [0.0607, 0.2505, 0.9607, 0.9818]}
+# From the original file. In the 2024 portfolio: spread 18, clip [42, 282, 489, 553].
+- {slug: womens-microfinance-co-op, name: section-drawing, file: "WorkSample/CoOp/Construction-2.tif", crop: [0.3464, 0.1029, 0.9421, 0.8214]}
+# From the original file. In the 2024 portfolio: spread 18, clip [515, 282, 800, 553].
+- {slug: womens-microfinance-co-op, name: ramming-earth, file: "WorkSample/CoOp/CI_Season2_Dec31-Mar14_[web]-465.jpeg", crop: [0.2629, 0.0354, 0.9407, 1.0]}
+# Strip: spread-17 strip is only 464 px wide; use the original site photo (1920x1280) cropped to the same subject.
+- {slug: womens-microfinance-co-op, name: strip, file: "WorkSample/CoOp/CI_Season2_Dec31-Mar14_[web]-486.jpeg", crop: [0.34, 0, 0.58, 1], max: 1800}

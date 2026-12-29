@@ -1,0 +1,44 @@
+# Figure for /work/one-map/: a whole hybrid map sheet made with ONE-map, the one the
+# card strip is cut from (sheet title "UTILITY INFRASTRUCTURE & 2075 FLOOD", Bridgeport CT).
+- slug: one-map
+  name: sheet-bridgeport
+  file: one/one-map/bridgeport/infrastructure_utilities_2075_flood_fema_bfe.jpg
+  max: 2400
+# Tall strip: a crop of infrastructure_utilities_2075_flood_fema_bfe.jpg, a
+# Bridgeport CT hybrid map from ONE-map's library (copied 2026-12-25). It shows
+# the 2075 flood envelope over utilities and transport: rail, highway, substations,
+# CSO outfalls and parks, from North End down to the South End shoreline.
+- slug: one-map
+  name: strip
+  file: one/one-map/bridgeport/infrastructure_utilities_2075_flood_fema_bfe.jpg
+  crop: [0.4, 0.05556, 0.53896, 0.74074]
+  max: 1800
+# Rotation frames for the strip. Each is a crop of a finished hybrid map sheet made
+# with ONE-map. Same 649x1800 as the strip.
+# Sheet titles are as printed on each sheet.
+# strip (first frame): sheet title "UTILITY INFRASTRUCTURE & 2075 FLOOD", Bridgeport CT.
+# strip-b: New Haven CT, property_value_2075.jpg, title "PROPERTY VALUE & FLOODING — 2075".
+- slug: one-map
+  name: strip-b
+  file: one/one-map/new_haven/property_value_2075.jpg
+  crop: [0.48571, 0.17778, 0.64796, 0.97778]
+  max: 1800
+# strip-c: Kittery ME, kittery_flood_zones_zoning_24x24.jpg, title "FLOOD ZONES AND ZONING".
+- slug: one-map
+  name: strip-c
+  file: one/one-map/kittery/kittery_flood_zones_zoning_24x24.jpg
+  crop: [0.28571, 0.22857, 0.46599, 0.72857]
+  max: 1800
+# strip-d: San Leandro CA, san_leandro_h1_current_hazards_san_leandro_present.jpg,
+# title "CURRENT CLIMATE HAZARDS".
+- slug: one-map
+  name: strip-d
+  file: one/one-map/san_leandro/san_leandro_h1_current_hazards_san_leandro_present.jpg
+  crop: [0.41071, 0.08889, 0.59099, 0.97778]
+  max: 1800
+# strip-f: Kingston NY, parks_flood_heat_2100.jpg, title "PARKS, FLOOD HAZARD, AND SUMMER HEAT".
+- slug: one-map
+  name: strip-f
+  file: one/one-map/kingston/parks_flood_heat_2100.jpg
+  crop: [0.30961, 0.16429, 0.64323, 0.87857]
+  max: 1800
